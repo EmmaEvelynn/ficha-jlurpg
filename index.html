@@ -68,6 +68,32 @@ label{display:block;font-weight:700;font-size:.85rem;margin-bottom:3px;text-tran
 table{border-collapse:collapse;width:100%;margin:8px 0}
 th{background:var(--lav);color:var(--lavink);font:400 1rem Anton,Impact,sans-serif;font-style:italic;letter-spacing:.03em;text-transform:uppercase}
 td,th{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+@page{size:A4;margin:10mm}
+.sheet{background:#fff;color:#111;max-width:794px;margin:0 auto 24px;padding:22px 26px;border:3px solid #141829;box-shadow:5px 5px 0 #000;font-size:13px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet *{box-sizing:border-box}
+.sh-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;border-bottom:4px solid #f26a1b;padding-bottom:8px;margin-bottom:10px}
+.sh-logo{font:400 14px Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#d7263d}
+.sh-name{font:400 32px/1 Anton,Impact,sans-serif;font-style:italic;text-transform:uppercase;color:#111}
+.sh-sub{color:#444;font-size:12px}
+.sh-tier{color:#fff;font:400 26px/1 Anton,Impact,sans-serif;padding:6px 14px;text-align:center;min-width:64px}
+.sh-tier small{display:block;font:600 9px 'Source Sans 3',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.sheet h4{font:400 15px Anton,Impact,sans-serif;font-style:italic;text-transform:uppercase;color:#d7263d;margin:12px 0 5px;border-bottom:2px solid #f26a1b;padding-bottom:2px;break-after:avoid}
+.sh-grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+.sh-box{border:2px solid #141829;padding:4px 6px;text-align:center;background:#f4f5fa}
+.sh-box span{display:block;font-size:9px;text-transform:uppercase;color:#555;font-weight:700;letter-spacing:.03em}
+.sh-box b{display:block;font:400 21px/1.15 Anton,Impact,sans-serif;color:#111}
+.sh-box small{color:#555;font-size:10px}
+.sh-cols{display:grid;gap:0 18px;grid-template-columns:1fr 1fr}
+.sheet table{width:100%;border-collapse:collapse;margin:2px 0}
+.sheet th{background:#cfcbec;color:#141829;font:400 12px Anton,Impact,sans-serif;font-style:italic;text-transform:uppercase;text-align:left;padding:3px 6px}
+.sheet td{border-bottom:1px solid #c6cbdf;padding:3px 6px;vertical-align:top;color:#111}
+.sheet ul{margin:2px 0;padding-left:16px}.sheet li{margin:1px 0}
+.sh-mut{color:#555}.sh-pill{display:inline-block;border:1px solid #999;padding:0 6px;margin:1px 3px 1px 0;font-size:11px}
+.sh-ck{display:inline-block;width:13px;height:13px;border:2px solid #141829;margin-right:4px;vertical-align:-2px;text-align:center;font:700 11px/10px sans-serif}
+.sh-foot{margin-top:12px;color:#666;font-size:10px;border-top:1px solid #c6cbdf;padding-top:4px}
+.sh-txt{white-space:pre-wrap}
+@media print{html,body{background:#fff!important;color:#000!important;color-scheme:light!important}.sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}.sheet table,.sheet .sh-box{break-inside:avoid}}
+@media (max-width:640px){.sh-cols{grid-template-columns:1fr}.sheet{padding:14px}}
 @media print{.tabs,.tools,details,.sb,.btn{display:none}body{background:#fff;color:#000}.panel{box-shadow:none;break-inside:avoid;border-color:#000}.top{background:#fff!important;color:#000!important}.top::before{display:none}.nome,.logo{color:#000!important;-webkit-text-fill-color:#000;background:none;filter:none;-webkit-text-stroke:0}.top .st{color:#000;border-color:#000}.tc:not(.on){display:none}}
 </style>
 </head>
@@ -84,11 +110,14 @@ const CATS=['Treinamento Marcial','Superpoder','Magia','Tecnologia','Artefato'];
 let PD={d:new Date().toISOString().slice(0,10),ed:'',tp:'Fim de Edição: Missão Bem-Sucedida (3 a 5)',v:'',nt:''};
 const PTIPOS=['Fim de Edição: Vitória Amarga (1 a 2)','Fim de Edição: Missão Bem-Sucedida (3 a 5)','Bônus de Heroísmo (+1)','Concedido durante a sessão','Outro'];
 const TIP=D.desc.termos,INF=D.inf;
+const sg=v=>v<0?String(v):'+'+v;
+const HBT=['Poder','Habilidade','Traço','Item','Outro'];
+const HBK=[['agi','Agilidade'],['pot','Potência'],['men','Mente'],['pre','Precisão'],['res','Resistência'],['esp','Espírito'],['def','Defesa'],['rd','RD'],['ini','Iniciativa'],['det','Determinação máx.'],['atk','Ataque'],['dano','Dano']];
 const KEY='jlurpg-fichas-v2',n=v=>+v||0,$=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const blank=()=>({id:uid(),nome:'',civil:'',ident:'Secreta',tier:'D',origem:'',arq:'',arqHab:[],porque:'',como:'',porquem:'',attr:{agi:0,pot:0,men:0,pre:0,res:0,esp:0},detExtra:0,defB:0,rd:0,atkB:0,danoAt:'pot',
- lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
+ homebrews:[],lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
 let DB=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.list)return r}catch(e){}const f=blank();return{cur:f.id,list:{[f.id]:f}}})();
 Object.values(DB.list).forEach(f=>{const b0=blank();for(const k in b0)if(k!=='id'&&f[k]===undefined)f[k]=b0[k];f.attr=Object.assign({},b0.attr,f.attr);f.cond=Object.assign({},b0.cond,f.cond);f.tAdd=f.tAdd||0;f.unicos=f.unicos||[];f.auto=f.auto||{c:[],t:[]};f.paxLog=f.paxLog||[];f.status=f.status||[];f.lims=f.lims||[];if(f.limExtra&&!f.lims.length)f.lims=[{n:f.limExtra,txt:f.limTxt||''}];f.acoes=f.acoes||0;f.atkN=f.atkN||0;if(f.paxBase===undefined)f.paxBase=null});
 let S=DB.list[DB.cur];
@@ -112,8 +141,8 @@ function syncAuto(){(S.auto.c||[]).forEach(x=>{S.conh=S.conh.filter(y=>y!==x)});
  fr.c.forEach(x=>{if(!S.conh.includes(x)){S.conh.push(x);S.auto.c.push(x)}});fr.t.forEach(x=>{if(!S.tracos.some(y=>y.n===x)){S.tracos.push({n:x,c:x==='Perene'?6:4});S.auto.t.push(x)}})}
 function applyOrigin(){S.powers=S.powers.filter(r=>!r.auto);S.powers.forEach(r=>{r.og=0});
  (ORG[S.origem]||[]).forEach(nm=>{const ex=S.powers.find(r=>r.n===nm);if(ex)ex.og=1;else S.powers.push({n:nm,g:1,free:false,noDbl:false,og:1,auto:true})});syncAuto()}
-const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa'};
-function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,potMin:0},src=[],notes=[];
+const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa',det:'Determinação',atk:'Ataque',dano:'Dano'};
+function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,det:0,atk:0,dano:0,potMin:0},src=[],notes=[];
  const add=(who,o)=>{for(const k in o)if(o[k]){m[k]+=o[k];src.push([k,o[k],who])}};
  const e={};const put=(nm,g,via)=>{if(!e[nm]||g>e[nm][0])e[nm]=[g,via]};
  S.powers.forEach(r=>{put(r.n,r.g,'');(GR[r.n]||[]).forEach(x=>{if(!NEEDON[r.n]||r.on)put(x,r.g,r.n)})});
@@ -125,17 +154,18 @@ function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,po
  if(S.origem==='Kryptoniano'){const tn=D.tiers[S.tier].n;add('Sangue de Krypton',{pot:tn,rd:tn})}
  S.tracos.forEach(x=>{if(TM[x.n])add(x.n,TM[x.n])});
  if(AM[S.armadura])add(S.armadura,AM[S.armadura]);
+ S.homebrews.forEach(h=>{if(h.on===false)return;const mu=h.pg?Math.max(1,n(h.g)):1,o={};for(const k in (h.m||{})){const v=n(h.m[k])*mu;if(v)o[k]=v}add(h.n||'Homebrew',o)});
  return{m,src,notes}}
 function calc(){const T=D.tiers[S.tier],hum=S.origem==='Humano',{m,src,notes}=mods(),A={};AT.forEach(([k])=>A[k]=S.attr[k]+m[k]);if(m.potMin>A.pot)A.pot=m.potMin;
  const a=Object.values(S.attr).reduce((x,v)=>x+attrCost(v,T),0);
- const pw=S.powers.reduce((x,r)=>x+pCost(r),0)+3*S.tAdd;
+ const pw=S.powers.reduce((x,r)=>x+pCost(r),0)+3*S.tAdd+S.homebrews.reduce((x,h)=>x+n(h.custo)*Math.max(1,n(h.g)),0);
  const cu=S.tracos.some(x=>x.n==='Intelecto Brilhante')?2:4;
  const fr=freeSets();let cn=S.conh.filter(x=>!fr.c.includes(x)).length*cu;if(hum&&cn>0)cn-=cu;
  let tr=0,fs=false;S.tracos.forEach(x=>{if(fr.t.includes(x.n))return;let c=+x.c;if(hum&&!fs&&c===4){c=0;fs=true}tr+=c});
  const eq=S.armas.reduce((x,a)=>x+1+(a.af?5:0),0)+(D.equip.armadura.find(x=>x[0]===S.armadura)||[0,0])[1]+S.material.reduce((x,k)=>x+(D.equip.material.find(y=>y[0]===k)||[0,0])[1],0)+S.apet.length+S.extras.reduce((x,e)=>x+n(e.p),0)+S.unicos.reduce((x,u)=>x+uCost(u),0);
  const de=S.detExtra*2,tot=a+pw+cn+tr+eq+de;
  const earned=S.paxLog.reduce((x,l)=>x+n(l.v),0),pool=(S.paxBase==null?T.pax:n(S.paxBase))+earned;
- return{T,A,m,src,notes,a,pw,cn,tr,eq,de,tot,earned,pool,left:pool-tot,dm:T.det+A.esp+A.res+S.detExtra+n(S.detB),def:T.def+n(S.defB)+m.def,rd:n(S.rd)+m.rd,ini:10+A.agi+m.ini+n(S.iniB)-(S.arq==='O Gênio'?A.men:0),atk:T.atk+A.pre+n(S.atkB),dano:T.dado+'+'+(A[S.danoAt]||0)}}
+ return{T,A,m,src,notes,a,pw,cn,tr,eq,de,tot,earned,pool,left:pool-tot,dm:T.det+A.esp+A.res+S.detExtra+n(S.detB)+m.det,def:T.def+n(S.defB)+m.def,rd:n(S.rd)+m.rd,ini:10+A.agi+m.ini+n(S.iniB)-(S.arq==='O Gênio'?A.men:0),atk:T.atk+A.pre+n(S.atkB)+m.atk,dano:T.dado+sg((A[S.danoAt]||0)+m.dano)}}
 function alerts(c){const T=c.T,o=OR(),L=[];
  if(c.left<0)L.push(`PAX gastos passam do total disponível em ${-c.left}.`);
  let top=0;S.powers.forEach(r=>{const p=PW(r.n);if(!p)return;const kit=inKit(p),lim=(kit&&S.origem!=='Metahumano')?T.lpod:T.lpod-1;
@@ -183,7 +213,7 @@ function paxPanel(c){const L=S.paxLog.map((x,i)=>[x,i]).sort((a,b)=>(b[0].d||'')
  ${L.length?`<h3>Histórico</h3>${L.map(([x,i])=>`<div class="li"><div class="r"><input type="date" data-a="pld" data-i="${i}" value="${E(x.d)}" style="width:auto"><input data-a="ple" data-i="${i}" value="${E(x.ed)}" placeholder="Edição" style="flex:1;min-width:120px"><input type="number" data-a="plv" data-i="${i}" value="${n(x.v)}" style="width:80px" aria-label="PAX"><button class="sb" data-a="pdel2" data-i="${i}" aria-label="Remover">×</button></div><div class="mut">${E(x.tp||'')}</div><input data-a="pln" data-i="${i}" value="${E(x.nt||'')}" placeholder="Nota" style="margin-top:4px"></div>`).join('')}`:'<p class="mut">Nenhum ganho registrado ainda.</p>'}</details>`}
 const TABS=[['pers','Personagem'],['cmb','Combate'],['def','Defesa'],['hab','Habilidades'],['inv','Inventário'],['not','Notas']];
 let TAB='pers';try{TAB=localStorage.getItem('jlurpg-tab')||'pers'}catch(e){}
-let PAXOPEN=false,PRINT=false;
+let PAXOPEN=false,PRINT=false,PV=false;const TITLE0=document.title;
 const OHINT={'Amazona':'Treinamento de Amazona: Grau 1 em Armas Brancas ou Atirador. Marque "Grau concedido" no poder escolhido.','Meta-Animal':'Adaptação Superior: Grau 1 em Presas/Garras ou Sentidos Aprimorados. Marque "Grau concedido" no poder escolhido.','Construto':'Escolha 1 Melhoria (Computador Embutido, Arma Acoplada ou IA Tática) e anote nas notas.'};
 const st=(l,v,x='')=>`<div class="st" title="${E(TIP[l]||'')}"><span>${l}</span><b>${v}</b>${x}</div>`;
 const sec=(t,b,x='')=>`<section class="panel"><h2>${t}${x}</h2>${b}</section>`;
@@ -192,12 +222,12 @@ const AHG={'Sangue Azul':{t:'Afiliação'},'Auxílio da Tropa':{t:'Afiliação'}
 const AHP={'Fluidez Marcial':'1 Grau em Artes Marciais ou Armas Brancas','Artista Marcial':'Grau 1 em Treinamento Marcial','Conhecimento Tecnológico':'1 Grau em um Poder de Tecnologia'};
 function topbar(c){const T=c.T,cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det),c.dm));
  return`<div class="tools"><select data-a="ficha" aria-label="Ficha">${Object.values(DB.list).map(f=>`<option value="${f.id}"${f.id===S.id?' selected':''}>${E(f.nome||'Herói sem nome')}</option>`).join('')}</select>
- <button class="btn pri" data-a="nova">Nova</button><button class="btn" data-a="dup">Duplicar</button><button class="btn" data-a="del" id="delb">Excluir</button><button class="btn" data-a="print">Imprimir</button><button class="btn" data-a="theme" aria-label="Alternar modo claro e escuro">${effDark()?'☀ Modo claro':'☾ Modo escuro'}</button></div>
+ <button class="btn pri" data-a="nova">Nova</button><button class="btn" data-a="dup">Duplicar</button><button class="btn" data-a="del" id="delb">Excluir</button><button class="btn" data-a="pdf">Salvar em PDF</button><button class="btn" data-a="theme" aria-label="Alternar modo claro e escuro">${effDark()?'☀ Modo claro':'☾ Modo escuro'}</button></div>
  <header class="panel top"><div class="logo">JLURPG · Ficha de Herói</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><input class="nome" data-k="nome" value="${E(S.nome)}" placeholder="Nome do Herói" aria-label="Nome do Herói" style="flex:1;min-width:200px">
  <div class="tiers" role="group" aria-label="Tier" style="margin:0">${TK.map(t=>`<button class="tc ${t===S.tier?'on':''}" style="--c:${TC[t]}" data-a="tier" data-v="${t}" aria-pressed="${t===S.tier}" title="${E(D.tiers[t].nm+' · '+D.tiers[t].pax+' PAX')}"><b>${t}</b></button>`).join('')}</div></div>
  <div class="stats" style="margin-top:10px">${st('PAX gastos',`<span id="paxv" class="${c.left<0?'bad':''}" style="display:inline;font:inherit;color:inherit">${c.tot} / ${c.pool}</span>`)}
  <div class="st" title="${E(TIP['Determinação'])}"><span>Determinação</span><b>${cur} / ${c.dm}${n(S.detTemp)?` <small style="font-size:.9rem">+${n(S.detTemp)} temp.</small>`:''}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="btn" data-a="dsp" data-d="-1" aria-label="Gastar 1">−1</button><button class="btn" data-a="dsp" data-d="1" aria-label="Recuperar 1">+1</button></div></div>
- ${st('Defesa',c.def)}${st('Iniciativa','+'+c.ini)}${st('Ataque','+'+c.atk)}</div>
+ ${st('Defesa',c.def)}${st('Iniciativa',sg(c.ini))}${st('Ataque',sg(c.atk))}</div>
  <ul class="alerts bad" id="alerts">${alerts(c).map(a=>`<li>${E(a)}</li>`).join('')}</ul></header>
  <nav class="tabs" role="tablist">${TABS.map(([k,l])=>`<button class="tab${k===TAB?' on':''}" role="tab" aria-selected="${k===TAB}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>`}
 function tabPers(c){const o=OR(),ar=D.arq[S.arq];
@@ -209,20 +239,20 @@ function tabPers(c){const o=OR(),ar=D.arq[S.arq];
  ${o?`<h3>Kit de Poderes da Origem</h3>${kitTxt}<p class="mut">${o.feat.map(E).join(' · ')}${o.lim?'<br>Limitação inerente: '+E(o.lim):''}${o.nota?'<br>'+E(o.nota):''}</p>`:''}
  ${ar?`<p class="mut">${E(D.desc.arq[S.arq]||'')}</p>`:''}
  <div class="g3" style="margin-top:10px"><div><label>Por que luta?</label><textarea data-k="porque">${E(S.porque)}</textarea></div><div><label>Como luta?</label><textarea data-k="como">${E(S.como)}</textarea></div><div><label>Por quem luta?</label><textarea data-k="porquem">${E(S.porquem)}</textarea></div></div>`)
- +sec('Atributos',AT.map(([k,nm])=>`<div class="at"><span title="${E(D.desc.attr[k]||'')}">${nm}${c.m[k]?` <span class="mut" title="${E(c.src.filter(s=>s[0]===k).map(s=>'+'+s[1]+' '+s[2]).join('; '))}">(+${c.m[k]} bônus = <b>+${c.A[k]}</b>)</span>`:''}</span><div class="step"><button class="sb" data-a="attr" data-k2="${k}" data-d="-3" aria-label="Diminuir ${nm}"${S.attr[k]<=0?' disabled':''}>−</button><b>+${S.attr[k]}</b><button class="sb" data-a="attr" data-k2="${k}" data-d="3" aria-label="Aumentar ${nm}"${(S.attr[k]+3>c.T.lat&&S.tier!=='S')?' disabled':''}>+</button></div></div>`).join('')
+ +sec('Atributos',AT.map(([k,nm])=>`<div class="at"><span title="${E(D.desc.attr[k]||'')}">${nm}${c.m[k]?` <span class="mut" title="${E(c.src.filter(s=>s[0]===k).map(s=>sg(s[1])+' '+s[2]).join('; '))}">(${sg(c.m[k])} bônus = <b>${sg(c.A[k])}</b>)</span>`:''}</span><div class="step"><button class="sb" data-a="attr" data-k2="${k}" data-d="-3" aria-label="Diminuir ${nm}"${S.attr[k]<=0?' disabled':''}>−</button><b>+${S.attr[k]}</b><button class="sb" data-a="attr" data-k2="${k}" data-d="3" aria-label="Aumentar ${nm}"${(S.attr[k]+3>c.T.lat&&S.tier!=='S')?' disabled':''}>+</button></div></div>`).join('')
  +`<p class="mut">Cada +3 custa 5 PAX. Limite do Tier: +${c.T.lat}${S.tier==='S'?' (acima disso, 10 PAX por +3)':''}.</p><div class="at"><span title="${E('Aumenta a Determinação máxima em 1 por ponto.')}">Determinação extra <span class="mut">(2 PAX por ponto)</span></span><div class="step"><button class="sb" data-a="dext" data-d="-1" aria-label="Diminuir"${S.detExtra<=0?' disabled':''}>−</button><b>${S.detExtra}</b><button class="sb" data-a="dext" data-d="1" aria-label="Aumentar">+</button></div></div>`)
  +paxPanel(c)}
-function tabCmb(c){const dd=c.T.dado,pa=c.A[S.danoAt]||0;
- const rows=[['Ataque desarmado / poder','+'+c.atk,`${dd}+${pa}`]].concat(S.armas.map(a=>[(a.n||(a.t==='m'?'Arma marcial':'Arma à distância'))+(a.t==='m'?' ('+(a.tp||'Cortante')+')':' ('+(a.af?'Afastado':'Próximo')+')')+(a.ic?' ★':''),'+'+(c.atk+(a.t==='d'?1:0)+(a.ic?2:0)),(a.t==='m'?`${dd}+${c.A.pot}+1`:`${dd} (à distância não soma atributo)`)+(a.ic?'+2':'')]));
- return sec('Ataque e Dano',`<div class="stats">${st('Ataque','+'+c.atk,`<input type="number" data-k="atkB" data-num value="${S.atkB}" aria-label="Bônus extra de Ataque" title="Bônus extra de Ataque">`)}
+function tabCmb(c){const dd=c.T.dado,pa=(c.A[S.danoAt]||0)+c.m.dano;
+ const rows=[['Ataque desarmado / poder',sg(c.atk),`${dd}${sg(pa)}`]].concat(S.armas.map(a=>[(a.n||(a.t==='m'?'Arma marcial':'Arma à distância'))+(a.t==='m'?' ('+(a.tp||'Cortante')+')':' ('+(a.af?'Afastado':'Próximo')+')')+(a.ic?' ★':''),'+'+(c.atk+(a.t==='d'?1:0)+(a.ic?2:0)),(a.t==='m'?`${dd}${sg(c.A.pot+c.m.dano)}+1`:`${dd} (à distância não soma atributo)`)+(a.ic?'+2':'')]));
+ return sec('Ataque e Dano',`<div class="stats">${st('Ataque',sg(c.atk),`<input type="number" data-k="atkB" data-num value="${S.atkB}" aria-label="Bônus extra de Ataque" title="Bônus extra de Ataque">`)}
  ${st('Dano',c.dano,`<select data-s="danoAt" aria-label="Atributo de Dano">${AT.filter(a=>['pot','esp','men'].includes(a[0])).map(a=>`<option value="${a[0]}"${a[0]===S.danoAt?' selected':''}>${a[1]}</option>`).join('')}</select>`)}
- ${st('Iniciativa','+'+c.ini,`<input type="number" data-a="inib" value="${n(S.iniB)}" aria-label="Bônus extra de Iniciativa" title="Bônus extra de Iniciativa">`)}</div>
+ ${st('Iniciativa',sg(c.ini),`<input type="number" data-a="inib" value="${n(S.iniB)}" aria-label="Bônus extra de Iniciativa" title="Bônus extra de Iniciativa">`)}</div>
  <div style="overflow-x:auto"><table><tr><th>Ataque</th><th>Bônus</th><th>Dano</th></tr>${rows.map(r=>`<tr><td>${E(r[0])}</td><td>${E(r[1])}</td><td>${E(r[2])}</td></tr>`).join('')}</table></div>
  <p class="mut">Dano Letal dobra os dados. Página Dupla (20 natural ou +10 sobre a Defesa) também dobra os dados de Dano.${S.arq==='O Gênio'?'<br>Entrando em Parafuso: Iniciativa = 10 + Agilidade − Mente (já aplicado).':''}</p>`)
  +sec('Armas',`${S.armas.map((a,i)=>`<div class="li"><div class="r"><input data-a="armanome" data-i="${i}" value="${E(a.n)}" placeholder="Nome da arma" style="flex:1;min-width:140px"><span class="mut">${a.t==='m'?'Marcial (+1 Dano)':'À Distância (+1 Ataque)'}</span>${a.t==='m'?`<select data-a="armtp" data-i="${i}" style="width:auto">${opt(['Cortante','Contundente','Perfurante'],a.tp||'Cortante')}</select>`:`<label style="margin:0;display:flex;gap:4px;font-weight:400"><input type="checkbox" data-a="armaf" data-i="${i}"${a.af?' checked':''}> Alcance Afastado (+5 PAX)</label>`}${S.tracos.some(x=>x.n==='Arma Icônica')?`<label style="margin:0;display:flex;gap:4px;font-weight:400"><input type="checkbox" data-a="armic" data-i="${i}"${a.ic?' checked':''}> Icônica (+2 Ataque e Dano)</label>`:''}<button class="sb" data-a="armadel" data-i="${i}" aria-label="Remover">×</button></div></div>`).join('')||'<p class="mut">Nenhuma arma.</p>'}
  <button class="btn" data-a="armaadd" data-t="m">+ Marcial (1 PAX)</button> <button class="btn" data-a="armaadd" data-t="d">+ À Distância (1 PAX)</button>`)
  +turnoPanel(c)
- +sec('Bônus automáticos',`<div>${c.src.map(s=>`<span class="pill">${NM[s[0]]} +${s[1]} · ${E(s[2])}</span>`).join('')}${c.notes.map(x=>`<span class="pill">${E(x)}</span>`).join('')||''}${c.src.length||c.notes.length?'':'<span class="mut">Nenhum bônus automático.</span>'}</div>`)}
+ +sec('Bônus automáticos',`<div>${c.src.map(s=>`<span class="pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}${c.notes.map(x=>`<span class="pill">${E(x)}</span>`).join('')||''}${c.src.length||c.notes.length?'':'<span class="mut">Nenhum bônus automático.</span>'}</div>`)}
 function tabDef(c){const ar=D.equip.armadura.find(a=>a[0]===S.armadura);
  return detCard(c).replace('<div class="st" style="grid-column:1/-1"','<div class="st panel" style="margin-bottom:14px"')
  +sec('Determinação temporária',`<div class="at"><span title="${E('Identidade Secreta, Interlúdio, Reconectar-se: bônus de Determinação igual a Tier +1, até ser gasto ou até o fim da Edição. É gasto antes da Determinação normal.')}">Reconectar-se <span class="mut">(Tier +1, dura até ser gasta ou até o fim da Edição)</span></span><div class="step"><button class="sb" data-a="dtemp" data-d="-1" aria-label="Menos">−</button><b>${n(S.detTemp)}</b><button class="sb" data-a="dtemp" data-d="1" aria-label="Mais">+</button></div></div><button class="btn" data-a="reconectar">Reconectar-se agora (+${D.tiers[S.tier].n+1})</button>`)
@@ -230,9 +260,19 @@ function tabDef(c){const ar=D.equip.armadura.find(a=>a[0]===S.armadura);
  ${st('Esquivar (Reação)',c.def+c.A.agi)}${st('Bloquear (Reação)',c.def+c.A.res)}
  ${st('RD',c.rd,`<input type="number" min="0" data-k="rd" data-num value="${S.rd}" aria-label="RD extra" title="RD extra manual">`)}</div>
  <p class="mut">Defesa = ${c.T.def} (Tier) + bônus. Esquivar soma a Agilidade e Bloquear soma a Resistência à Defesa.</p>
- <div>${c.src.filter(s=>['def','rd'].includes(s[0])).map(s=>`<span class="pill">${NM[s[0]]} +${s[1]} · ${E(s[2])}</span>`).join('')}</div>`)
+ <div>${c.src.filter(s=>['def','rd'].includes(s[0])).map(s=>`<span class="pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}</div>`)
  +sec('Armadura',`<select data-s="armadura"><option value="">Nenhuma</option>${D.equip.armadura.map(a=>`<option title="${E(D.desc.arm[a[0]]||'')}" value="${E(a[0])}"${a[0]===S.armadura?' selected':''}>${E(a[0])} (${a[1]} PAX)</option>`).join('')}</select>${ar?`<p class="mut">${E(D.desc.arm[ar[0]]||'')}</p>`:''}`)
  +sec('Condições',`<button class="btn" data-a="tratar" style="float:right" title="${E('Ação de Interlúdio: cura todas as Condições, sem teste.')}">Tratar Feridas (Interlúdio)</button><div class="chk" style="grid-template-columns:repeat(3,auto);justify-content:start;gap:18px">${[['c','Cansado'],['f','Ferido'],['k','K.O.']].map(([k,l])=>`<label title="${E(TIP[l]||'')}"><input type="checkbox" data-k="cond.${k}"${S.cond[k]?' checked':''}>${l}</label>`).join('')}</div>`)}
+function hbCard(h,i){const m=h.m||{},ef=HBK.filter(([k])=>n(m[k])).map(([k,l])=>l+' '+sg(n(m[k])));
+ return`<div class="li"><div class="r"><input data-a="hbt" data-f="n" data-i="${i}" value="${E(h.n)}" placeholder="Nome do Homebrew" aria-label="Nome do Homebrew" style="flex:2;min-width:150px"><select data-a="hbs" data-f="tipo" data-i="${i}" aria-label="Tipo" style="width:auto">${opt(HBT,h.tipo||'Poder')}</select><select data-a="hbs" data-f="g" data-i="${i}" aria-label="Grau" style="width:auto">${[1,2,3,4,5].map(g=>`<option value="${g}"${g===(n(h.g)||1)?' selected':''}>Grau ${g}</option>`).join('')}</select>
+ <label style="margin:0;display:flex;gap:4px;align-items:center;font-weight:400">PAX/Grau <input type="number" min="0" data-a="hbm" data-f="custo" data-i="${i}" value="${n(h.custo)}" style="width:70px"></label>
+ <label style="margin:0;display:flex;gap:4px;align-items:center;font-weight:400"><input type="checkbox" data-a="hbk" data-f="on" data-i="${i}"${h.on!==false?' checked':''}> Ativo</label><b style="flex:0">${n(h.custo)*Math.max(1,n(h.g))} PAX</b><button class="sb" data-a="hbdel" data-i="${i}" aria-label="Remover">×</button></div>
+ <textarea data-a="hbt" data-f="desc" data-i="${i}" placeholder="Descrição e efeito" aria-label="Descrição" style="min-height:48px;margin-top:6px">${E(h.desc)}</textarea>
+ <div class="g2" style="margin-top:6px"><input data-a="hbt" data-f="ativ" data-i="${i}" value="${E(h.ativ||'')}" placeholder="Ativação (ex.: Passiva, 1 Ação)" aria-label="Ativação"><input data-a="hbt" data-f="cdet" data-i="${i}" value="${E(h.cdet||'')}" placeholder="Custo de Determinação (ex.: 3)" aria-label="Custo de Determinação"></div>
+ <div style="margin-top:6px"><button class="btn" data-a="hbtog" data-i="${i}">${h.ex?'▾':'▸'} Bônus e cálculos${ef.length?' ('+E(ef.join(', '))+')':''}</button></div>
+ ${h.ex?`<div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin-top:6px">${HBK.map(([k,l])=>`<div><label>${l}</label><input type="number" data-a="hbm" data-f="${k}" data-i="${i}" value="${n(m[k])}"></div>`).join('')}</div>
+ <label style="display:flex;gap:6px;margin-top:8px;font-weight:400;text-transform:none"><input type="checkbox" data-a="hbk" data-f="pg" data-i="${i}"${h.pg?' checked':''}> Multiplicar os bônus pelo Grau</label>
+ <p class="mut">Use valores negativos para penalidades. Os bônus entram sozinhos em Atributos, Defesa, RD, Iniciativa, Determinação máxima, Ataque e Dano (quando o Homebrew está ativo).</p>`:''}</div>`}
 function tabHab(c){const o=OR(),ar=D.arq[S.arq],hmax={D:2,C:2,B:3,A:3,S:4}[S.tier],T=c.T;
  const pw=sec('Poderes',`${S.powers.map((r,i)=>{const p=PW(r.n);if(!p)return'';const kit=inKit(p),lim=(kit&&S.origem!=='Metahumano')?T.lpod:T.lpod-1;const hab=[];for(let g=1;g<=r.g;g++)(p.hab[g]||[]).forEach(h=>hab.push(h));
  return`<div class="li${r.g>lim&&T.lpod<5&&!(S.origem==='Metahumano'&&r.g===T.lpod)?' over':''}"><div class="r"><b title="${E(D.desc.poderes[p.n]||'')}">${E(p.n)} <span class="mut">${p.cat} · ${p.c} PAX/Grau${kit?'':' · fora do Kit (×2)'}</span></b>
@@ -252,7 +292,8 @@ function tabHab(c){const o=OR(),ar=D.arq[S.arq],hmax={D:2,C:2,B:3,A:3,S:4}[S.tie
  ${ar?`<h3>Arquétipo: ${E(S.arq)} <span class="mut" style="font-weight:400">(escolhidas ${S.arqHab.length}/${hmax})</span></h3>${chkGrid(ar.hab,'data-a="arqhab"',h=>S.arqHab.includes(h),h=>D.desc.arqhab[h]||'')}${S.arqHab.length?`<ul style="margin:8px 0 0;padding-left:18px">${S.arqHab.map(h=>`<li><b>${E(h)}</b>: ${E(D.desc.arqhab[h]||'')}</li>`).join('')}</ul>`:''}${S.arqHab.filter(h=>AHP[h]).map(h=>`<p class="mut">${E(h)}: concede ${E(AHP[h])}. Marque "Grau concedido" no poder correspondente.</p>`).join('')}${S.arqHab.filter(h=>AHG[h]).map(h=>`<p class="mut">${E(h)}: concede ${E(AHG[h].t?'o Traço '+AHG[h].t:'o Conhecimento '+AHG[h].c)} (já aplicado, sem custo).</p>`).join('')}`:'<p class="mut">Escolha um Arquétipo na aba Personagem.</p>'}`);
  const cn=sec('Conhecimentos <span class="mut" style="font:inherit">(4 PAX)</span>',chkGrid(D.conh,'data-a="conh"',k=>S.conh.includes(k),k=>D.desc.conh[k]||''));
  const tr=sec('Traços',[['4','Simples (4 PAX)'],['6','Intermediários (6 PAX)'],['12','Avançados (12 PAX)']].map(([k,l])=>`<h3>${l}</h3>`+chkGrid(D.tracos[k],`data-a="traco" data-c="${k}"`,t=>S.tracos.some(x=>x.n===t),t=>D.desc.tracos[t]||'')).join(''));
- return pw+hb+`<div class="cols">${cn}${tr}</div>`}
+ const hw=sec('Homebrews <span class="mut" style="font:inherit;text-transform:none">(poderes e habilidades próprios)</span>',(S.homebrews.map(hbCard).join('')||'<p class="mut">Crie poderes, habilidades ou itens próprios, com bônus automáticos nos cálculos.</p>')+'<button class="btn pri" data-a="hbadd">+ Novo Homebrew</button>'+(S.homebrews.length?`<p class="mut">Total em Homebrews: ${S.homebrews.reduce((x,h)=>x+n(h.custo)*Math.max(1,n(h.g)),0)} PAX.</p>`:''));
+ return pw+hw+hb+`<div class="cols">${cn}${tr}</div>`}
 function tabInv(c){
  return sec('Apetrechos <span class="mut" style="font:inherit">(1 PAX cada, 3 usos por Edição)</span>',chkGrid(D.equip.apetrechos,'data-a="apet"',m=>S.apet.includes(m),m=>D.desc.apet[m]||'')+(S.apet.length?`<h3>Usos gastos (recarregam a cada Edição)</h3>${S.apet.map(m=>{const u=n((S.apetUso||{})[m]);return`<div class="at"><span>${E(m)}</span><div style="display:flex;gap:6px">${[0,1,2].map(k=>`<button class="sb" style="${k<u?'background:var(--t);color:#fff':''}" data-a="apuso" data-v="${E(m)}" data-i="${k}" aria-label="Uso ${k+1}">${k<u?'●':'○'}</button>`).join('')}</div></div>`}).join('')}<button class="btn" data-a="novaedicao">Nova Edição (recarrega tudo)</button>`:''))
  +sec('Material Especial',`<div class="chk">${D.equip.material.map(m=>`<label title="${E(D.desc.mat[m[0]]||'')}"><input type="checkbox" data-a="mat" data-v="${m[0]}"${S.material.includes(m[0])?' checked':''}>${m[0]} (${m[1]} PAX)</label>`).join('')}</div>`)
@@ -268,7 +309,44 @@ function tabNot(c){const o=OR(),ar=D.arq[S.arq];
  +regrasPanel()
  +`<details class="panel"><summary>Backup (copiar e colar)</summary><p class="mut">Gere o código para guardar a ficha atual, ou cole um código para restaurar.</p><textarea id="bk"></textarea><div class="tools" style="margin-top:8px"><button class="btn" data-a="gen">Gerar código</button><button class="btn pri" data-a="load">Carregar código</button></div><p id="msg" class="mut" role="status"></p></details>
  <p class="mut">Ficha não oficial feita por fã. Regras e conteúdo do JLURPG © DC / Warner Bros. Discovery / D20 Culture; use com o livro em mãos.</p>`}
-function render(){const c=calc();document.documentElement.style.setProperty('--t',TC[S.tier]);
+function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det),c.dm)),col=TC[S.tier];
+ const box=(l,v,s='')=>`<div class="sh-box"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+ const sh=t=>`<h4>${t}</h4>`,ul=a=>a.length?`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="sh-mut">—</p>';
+ const dd=T.dado,pa=(c.A[S.danoAt]||0)+c.m.dano;
+ const atk=[['Ataque desarmado / poder',sg(c.atk),`${dd}${sg(pa)}`]].concat(S.armas.map(a=>[E((a.n||(a.t==='m'?'Arma marcial':'Arma à distância'))+(a.t==='m'?' ('+(a.tp||'Cortante')+')':' ('+(a.af?'Afastado':'Próximo')+')')+(a.ic?' ★':'')),'+'+(c.atk+(a.t==='d'?1:0)+(a.ic?2:0)),(a.t==='m'?`${dd}${sg(c.A.pot+c.m.dano)}+1`:`${dd} (à distância não soma atributo)`)+(a.ic?'+2':'')]));
+ const pw=S.powers.map(r=>{const p=PW(r.n);if(!p)return'';const hab=[];for(let g=1;g<=r.g;g++)(p.hab[g]||[]).forEach(x=>hab.push(x));
+  const det=p.cat==='Treinamento Marcial'?(r.tech||[]).filter(x=>hab.includes(x)):hab;
+  const fl=[r.free?'Grau grátis':'',r.og?'Grau concedido':'',r.on?'Ativado':'',r.bl?'Blindagem Composta':'',(!inKit(p)&&!r.noDbl&&OR()&&OR().n!=='Clone')?'fora do Kit (×2)':''].filter(Boolean);
+  return`<tr><td><b>${E(p.n)}</b><br><span class="sh-mut">${p.cat}</span></td><td>${r.g}</td><td>${pCost(r)}</td><td>${det.length?det.map(x=>`<span class="sh-pill">${E(x)}</span>`).join(''):''}${fl.length?`<div class="sh-mut">${fl.join(' · ')}</div>`:''}${r.nt?`<div>${E(r.nt)}</div>`:''}</td></tr>`}).join('');
+ const lims=[];if(ar)lims.push(`<b>${E(ar.lim)}</b> (Arquétipo)${D.desc.limarq[ar.lim]?': '+E(D.desc.limarq[ar.lim]):''}`);if(o&&o.lim)lims.push(`<b>${E(o.lim)}</b> (Origem)`);
+ S.lims.forEach(l=>{if(l.n||l.txt)lims.push(`<b>${E(l.n==='__livre'?'Personalizada':l.n)}</b>${l.txt?': '+E(l.txt):''}`)});
+ const eqs=[];if(S.armadura)eqs.push(`Armadura: <b>${E(S.armadura)}</b> <span class="sh-mut">${E(D.desc.arm[S.armadura]||'')}</span>`);
+ S.material.forEach(m=>eqs.push(`Material especial: ${E(m)}`));
+ S.apet.forEach(m=>eqs.push(`Apetrecho: ${E(m)} <span class="sh-mut">(usos gastos ${n((S.apetUso||{})[m])}/3)</span>`));
+ S.unicos.forEach(u=>eqs.push(`Equipamento Único: ${E(u.n||'Item')} (${E(u.t)}) com ${E(u.pw||'—')} Grau ${u.g}`));
+ S.extras.forEach(e=>eqs.push(`${E(e.n||'Item')}${n(e.p)?' ('+n(e.p)+' PAX)':''}`));
+ const arqh=S.arqHab.map(h=>`<b>${E(h)}</b>: ${E(D.desc.arqhab[h]||'')}`);
+ const conds=[['c','Cansado'],['f','Ferido'],['k','K.O.']].map(([k,l])=>`<span style="margin-right:14px"><span class="sh-ck">${S.cond[k]?'✕':''}</span>${l}</span>`).join('');
+ const stat=S.status.map(x=>`<span class="sh-pill">${E(x)}</span>`).join('');
+ const log=[...S.paxLog].sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+ return`<div class="tools pv-tools"><button class="btn" data-a="pdfback">← Voltar à ficha</button><button class="btn pri" data-a="pdfprint">Salvar como PDF / Imprimir</button><span class="mut" style="color:var(--ink)">Na janela de impressão, escolha "Salvar como PDF" e desative "Cabeçalhos e rodapés". Se nada abrir, use Ctrl+P (Cmd+P no Mac).</span></div>
+ <article class="sheet" style="--t:${col}"><div class="sh-head"><div><div class="sh-logo">JLURPG · Ficha de Herói</div><div class="sh-name">${E(S.nome||'Herói sem nome')}</div>
+ <div class="sh-sub">${S.civil?E(S.civil)+' · ':''}Identidade ${S.ident}${o?' · '+E(o.n):''}${S.arq?' · '+E(S.arq):''}</div></div><div class="sh-tier" style="background:${col}">${S.tier}<small>${T.nm}</small></div></div>
+ <div class="sh-grid">${box('PAX gastos',`${c.tot} / ${c.pool}`)}${box('Determinação',`${cur} / ${c.dm}`,n(S.detTemp)?'+'+n(S.detTemp)+' temporária':'')}${box('Defesa',c.def)}${box('Esquivar',c.def+c.A.agi)}${box('Bloquear',c.def+c.A.res)}${box('RD',c.rd)}${box('Iniciativa',sg(c.ini))}${box('Ataque',sg(c.atk))}${box('Roteiro',S.roteiro)}</div>
+ ${sh('Atributos')}<div class="sh-grid">${AT.map(([k,nm])=>box(nm,sg(c.A[k]),c.m[k]?`base +${S.attr[k]} (bônus ${sg(c.m[k])})`:'')).join('')}</div>
+ <p style="margin:6px 0 0">${conds}${stat?' &nbsp; Status: '+stat:''}</p>
+ ${sh('Ataque e Dano')}<table><tr><th>Ataque</th><th>Bônus</th><th>Dano</th></tr>${atk.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ ${sh('Poderes')}${pw?`<table><tr><th>Poder</th><th>Grau</th><th>PAX</th><th>Escolhas e habilidades</th></tr>${pw}</table>`:'<p class="sh-mut">—</p>'}
+ ${S.homebrews.length?`${sh('Homebrews')}<table><tr><th>Nome</th><th>Grau</th><th>PAX</th><th>Efeitos</th></tr>${S.homebrews.map(h=>{const m=h.m||{},ef=HBK.filter(([k])=>n(m[k])).map(([k,l])=>l+' '+sg(n(m[k])));return`<tr><td><b>${E(h.n||'Homebrew')}</b><br><span class="sh-mut">${E(h.tipo||'Poder')}${h.on===false?' · inativo':''}</span></td><td>${n(h.g)||1}</td><td>${n(h.custo)*Math.max(1,n(h.g))}</td><td>${h.desc?`<div>${E(h.desc)}</div>`:''}${h.ativ||h.cdet?`<div class="sh-mut">${h.ativ?'Ativação: '+E(h.ativ):''}${h.cdet?' · Custo: '+E(h.cdet)+' de Determinação':''}</div>`:''}${ef.length?`<div>${ef.map(x=>`<span class="sh-pill">${E(x)}${h.pg?' × Grau':''}</span>`).join('')}</div>`:''}</td></tr>`}).join('')}</table>`:''}
+ <div class="sh-cols"><div>${sh('Habilidades de Arquétipo')}${ul(arqh)}${sh('Origem')}${o?ul(o.feat.map(E)):'<p class="sh-mut">—</p>'}</div><div>${sh('Conhecimentos')}${ul(S.conh.map(E))}${sh('Traços')}${ul(S.tracos.map(x=>E(x.n)))}</div></div>
+ ${sh('Limitações')}${ul(lims)}
+ ${sh('Equipamento')}${ul(eqs)}
+ ${c.src.length||c.notes.length?`${sh('Bônus automáticos')}<div>${c.src.map(s=>`<span class="sh-pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}${c.notes.map(x=>`<span class="sh-pill">${E(x)}</span>`).join('')}</div>`:''}
+ ${S.porque||S.como||S.porquem?`${sh('Conceito')}<div class="sh-cols"><div><b>Por que luta?</b><div class="sh-txt">${E(S.porque)}</div></div><div><b>Como luta?</b><div class="sh-txt">${E(S.como)}</div><b>Por quem luta?</b><div class="sh-txt">${E(S.porquem)}</div></div></div>`:''}
+ ${S.notas?`${sh('Notas e história')}<div class="sh-txt">${E(S.notas)}</div>`:''}
+ ${log.length?`${sh('Registro de PAX')}<table><tr><th>Data</th><th>Edição</th><th>Motivo</th><th>PAX</th></tr>${log.map(l=>`<tr><td>${E(l.d)}</td><td>${E(l.ed)}</td><td>${E(l.tp||'')}${l.nt?' · '+E(l.nt):''}</td><td>${n(l.v)}</td></tr>`).join('')}</table>`:''}
+ <div class="sh-foot">Gerada em ${new Date().toLocaleDateString('pt-BR')} · Ficha não oficial feita por fã. JLURPG © DC / Warner Bros. Discovery / D20 Culture.</div></article>`}
+function render(){const c=calc();if(PV){document.title='Ficha - '+(S.nome||'Heroi');$('app').innerHTML=pdfView(c);return}document.title=TITLE0;document.documentElement.style.setProperty('--t',TC[S.tier]);
  const fns={pers:tabPers,cmb:tabCmb,def:tabDef,hab:tabHab,inv:tabInv,not:tabNot},body=PRINT?(c=>['pers','cmb','def','hab','inv'].map(k=>fns[k](c)).join('')):(fns[TAB]||tabPers);
  $('app').innerHTML=topbar(c)+body(c);refresh()}
 
@@ -278,7 +356,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
  if(el.dataset.k){setPath(el.dataset.k,el.type==='checkbox'?el.checked:(el.hasAttribute('data-num')?n(el.value):el.value));save();refresh();return}
  const a=el.dataset.a,i=+el.dataset.i;
- if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='pbase'){S.paxBase=el.value===''?null:n(el.value);refresh()}else if(a==='plv'){S.paxLog[i].v=n(el.value);refresh()}else if(a==='pln'){S.paxLog[i].nt=el.value}else if(a==='pld'){S.paxLog[i].d=el.value}else if(a==='ple'){S.paxLog[i].ed=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
+ if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='hbt'){S.homebrews[i][el.dataset.f]=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='pbase'){S.paxBase=el.value===''?null:n(el.value);refresh()}else if(a==='plv'){S.paxLog[i].v=n(el.value);refresh()}else if(a==='pln'){S.paxLog[i].nt=el.value}else if(a==='pld'){S.paxLog[i].d=el.value}else if(a==='ple'){S.paxLog[i].ed=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
 document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,v=el.dataset.v,i=+el.dataset.i,tog=(arr,x)=>{const j=arr.indexOf(x);j<0?arr.push(x):arr.splice(j,1)};
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
  if(el.dataset.k&&['defB','atkB','rd'].includes(el.dataset.k)){save();render();return}
@@ -290,6 +368,9 @@ document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,v=el.dat
  else if(a==='pog')S.powers[i].og=el.checked?1:0;
  else if(a==='pbl')S.powers[i].bl=el.checked;
  else if(a==='pon')S.powers[i].on=el.checked;
+ else if(a==='hbs'){S.homebrews[i][el.dataset.f]=el.dataset.f==='g'?n(el.value):el.value}
+ else if(a==='hbm'){const h=S.homebrews[i];if(el.dataset.f==='custo')h.custo=n(el.value);else{h.m=h.m||{};h.m[el.dataset.f]=n(el.value)}}
+ else if(a==='hbk'){S.homebrews[i][el.dataset.f]=el.checked}
  else if(a==='armtp')S.armas[i].tp=el.value;else if(a==='armaf')S.armas[i].af=el.checked;else if(a==='armic'){S.armas.forEach(w=>{w.ic=false});S.armas[i].ic=el.checked}
  else if(a==='limn'){S.lims[i].n=el.value}
  else if(a==='stat')tog(S.status,v);
@@ -319,6 +400,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='acao'){S.acoes=i<S.acoes?i:i+1}
  else if(a==='atkn'){S.atkN=Math.max(0,S.atkN+n(b.dataset.d))}
  else if(a==='novoturno'){S.acoes=0;S.atkN=0}
+ else if(a==='hbadd')S.homebrews.push({n:'',tipo:'Poder',g:1,custo:0,on:true,pg:false,ex:true,desc:'',ativ:'',cdet:'',m:{}});
+ else if(a==='hbdel')S.homebrews.splice(i,1);
+ else if(a==='hbtog')S.homebrews[i].ex=!S.homebrews[i].ex;
+ else if(a==='pdf'){PV=true;try{window.scrollTo(0,0)}catch(x){}}
+ else if(a==='pdfback'){PV=false}
+ else if(a==='pdfprint'){try{window.print()}catch(x){}return}
  else if(a==='theme'){const nv=effDark()?'light':'dark';document.documentElement.setAttribute('data-theme',nv);try{localStorage.setItem(THEME_KEY,nv)}catch(x){}}
  else if(a==='prusd')S.prUsed=Math.max(0,n(S.prUsed)+n(b.dataset.d));
  else if(a==='novaedicao'){S.apetUso={};S.prUsed=0;S.acoes=0;S.atkN=0;S.detTemp=0}

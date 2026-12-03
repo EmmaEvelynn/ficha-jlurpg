@@ -9,7 +9,9 @@ Não oficial, feito por fã. Funciona 100% no navegador: um único arquivo `inde
 - Registro de PAX ganhos por Edição, Pontos de Roteiro e Dado de Crise
 - Abas: Personagem, Combate, Defesa, Habilidades, Inventário e Notas
 - Resumos de regras (testes, combate, ações, Status, Resgate, Interlúdio)
+- **Homebrews**: poderes, habilidades e itens próprios, com bônus automáticos em atributos, Defesa, RD, Iniciativa, Determinação, Ataque e Dano
 - Modo claro e escuro
+- **Salvar em PDF**: botão que abre a ficha completa em layout A4 (2 páginas) para salvar como PDF pelo navegador
 
 ## Como publicar no GitHub Pages (sem usar linha de comando)
 1. No GitHub, clique em **New repository**, dê um nome (ex.: `ficha-jlurpg`) e crie.
