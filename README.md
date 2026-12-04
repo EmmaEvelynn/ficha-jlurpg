@@ -10,6 +10,7 @@ Não oficial, feito por fã. Funciona 100% no navegador: um único arquivo `inde
 - Abas: Personagem, Combate, Defesa, Habilidades, Inventário e Notas
 - Resumos de regras (testes, combate, ações, Status, Resgate, Interlúdio)
 - **Homebrews**: poderes, habilidades e itens próprios, com bônus automáticos em atributos, Defesa, RD, Iniciativa, Determinação, Ataque e Dano
+- **Foto do personagem**: um espaço no cabeçalho; ao clicar, abre uma janela para enviar arquivo ou usar link da internet (aparece também na ficha em PDF)
 - Modo claro e escuro
 - **Salvar em PDF**: botão que abre a ficha completa em layout A4 (2 páginas) para salvar como PDF pelo navegador
 

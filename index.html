@@ -68,6 +68,15 @@ label{display:block;font-weight:700;font-size:.85rem;margin-bottom:3px;text-tran
 table{border-collapse:collapse;width:100%;margin:8px 0}
 th{background:var(--lav);color:var(--lavink);font:400 1rem Anton,Impact,sans-serif;font-style:italic;letter-spacing:.03em;text-transform:uppercase}
 td,th{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.fslot{width:72px;height:72px;border-radius:10px;border:3px dashed rgba(255,255,255,.65);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;padding:0;overflow:hidden;flex:none;font:600 11px/1.25 'Source Sans 3',sans-serif;text-align:center}
+.fslot.has{border-style:solid;border-color:#fff}.fslot img{width:100%;height:100%;object-fit:cover;display:block}
+.modal-bg{position:fixed;inset:0;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--panel);color:var(--ink);border:3px solid var(--edge);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);width:min(440px,100%);max-height:90vh;overflow:auto;padding:16px}
+.modal h2{margin-bottom:12px}
+.foto-box{width:150px;height:190px;border:3px solid var(--edge);border-radius:6px;background:var(--field);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:3px 3px 0 var(--shadow)}
+.foto-box img{width:100%;height:100%;object-fit:cover}
+.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 3px #0a0d1c;flex:none}
+.sh-photo{width:84px;height:104px;border:3px solid #141829;overflow:hidden;flex:none}.sh-photo img{width:100%;height:100%;object-fit:cover;display:block}
 @page{size:A4;margin:10mm}
 .sheet{background:#fff;color:#111;max-width:794px;margin:0 auto 24px;padding:22px 26px;border:3px solid #141829;box-shadow:5px 5px 0 #000;font-size:13px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet *{box-sizing:border-box}
@@ -92,7 +101,7 @@ td,th{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid
 .sh-ck{display:inline-block;width:13px;height:13px;border:2px solid #141829;margin-right:4px;vertical-align:-2px;text-align:center;font:700 11px/10px sans-serif}
 .sh-foot{margin-top:12px;color:#666;font-size:10px;border-top:1px solid #c6cbdf;padding-top:4px}
 .sh-txt{white-space:pre-wrap}
-@media print{html,body{background:#fff!important;color:#000!important;color-scheme:light!important}.sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}.sheet table,.sheet .sh-box{break-inside:avoid}}
+@media print{.modal-bg{display:none}.fslot:not(.has){display:none}html,body{background:#fff!important;color:#000!important;color-scheme:light!important}.sheet{border:0;box-shadow:none;margin:0;max-width:none;padding:0}.sheet table,.sheet .sh-box{break-inside:avoid}}
 @media (max-width:640px){.sh-cols{grid-template-columns:1fr}.sheet{padding:14px}}
 @media print{.tabs,.tools,details,.sb,.btn{display:none}body{background:#fff;color:#000}.panel{box-shadow:none;break-inside:avoid;border-color:#000}.top{background:#fff!important;color:#000!important}.top::before{display:none}.nome,.logo{color:#000!important;-webkit-text-fill-color:#000;background:none;filter:none;-webkit-text-stroke:0}.top .st{color:#000;border-color:#000}.tc:not(.on){display:none}}
 </style>
@@ -110,6 +119,21 @@ const CATS=['Treinamento Marcial','Superpoder','Magia','Tecnologia','Artefato'];
 let PD={d:new Date().toISOString().slice(0,10),ed:'',tp:'Fim de Edição: Missão Bem-Sucedida (3 a 5)',v:'',nt:''};
 const PTIPOS=['Fim de Edição: Vitória Amarga (1 a 2)','Fim de Edição: Missão Bem-Sucedida (3 a 5)','Bônus de Heroísmo (+1)','Concedido durante a sessão','Outro'];
 const TIP=D.desc.termos,INF=D.inf;
+let FU='',FOTOMODAL=false,FMODE='up';
+function setMsg(x){const m=document.getElementById('fotomsg');if(m)m.textContent=x}
+const fotoStyle=()=>`object-position:50% ${n(S.fotoY==null?20:S.fotoY)}%`;
+function loadFotoBlob(blob){const url=URL.createObjectURL(blob),img=new Image();
+ img.onload=()=>{try{const M=520,r=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*r));cv.height=Math.max(1,Math.round(img.height*r));const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);S.foto=cv.toDataURL('image/jpeg',0.86);FOTOMODAL=false;save();render()}catch(e){setMsg('Não foi possível processar a imagem.')}URL.revokeObjectURL(url)};
+ img.onerror=()=>{setMsg('Arquivo de imagem inválido.');URL.revokeObjectURL(url)};img.src=url}
+async function importFoto(u){if(!/^https?:\/\//i.test(u)){setMsg('Cole primeiro um link que comece com http:// ou https://');return}setMsg('Baixando a imagem…');try{const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;const b=await r.blob();if(!/^image\//.test(b.type))throw 0;loadFotoBlob(b)}catch(e){setMsg('Não deu para baixar essa imagem (o site de origem ou o ambiente bloqueia). Baixe a imagem e envie o arquivo, ou use “Usar link”.')}}
+function fotoModal(){if(!FOTOMODAL)return'';const has=!!S.foto;
+ return`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Foto do personagem"><h2>Foto do personagem</h2>
+ <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div class="foto-box" style="width:110px;height:140px">${has?`<img class="foto" src="${E(S.foto)}" alt="Retrato de ${E(S.nome||'herói')}" style="${fotoStyle()}">`:'<span class="mut">Sem foto</span>'}</div>
+ <div style="flex:1;min-width:200px"><div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn${FMODE==='up'?' pri':''}" data-a="fmode" data-v="up">Enviar arquivo</button><button class="btn${FMODE==='link'?' pri':''}" data-a="fmode" data-v="link">Link da internet</button></div>
+ ${FMODE==='up'?`<input type="file" accept="image/*" data-a="fotofile" aria-label="Escolher imagem">`:`<input type="url" data-fu value="${E(FU)}" placeholder="https://…/imagem.jpg" aria-label="Link da imagem"><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn pri" data-a="fotolink">Usar link</button><button class="btn" data-a="fotoimp">Importar e guardar</button></div>`}</div></div>
+ ${has?`<label style="margin-top:12px">Enquadramento vertical</label><input type="range" min="0" max="100" value="${n(S.fotoY==null?20:S.fotoY)}" data-a="fotoy" aria-label="Enquadramento vertical">`:''}
+ <p class="mut" id="fotomsg" role="status">${FMODE==='up'?'A imagem é reduzida e guardada dentro da ficha.':'“Usar link” só aponta para o endereço (alguns sites bloqueiam). “Importar e guardar” baixa a imagem para a ficha, quando o site permite.'}</p>
+ <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">${has?`<button class="btn" data-a="fotodel">Remover foto</button>`:'<span></span>'}<button class="btn pri" data-a="fotoclose">Fechar</button></div></div></div>`}
 const sg=v=>v<0?String(v):'+'+v;
 const HBT=['Poder','Habilidade','Traço','Item','Outro'];
 const HBK=[['agi','Agilidade'],['pot','Potência'],['men','Mente'],['pre','Precisão'],['res','Resistência'],['esp','Espírito'],['def','Defesa'],['rd','RD'],['ini','Iniciativa'],['det','Determinação máx.'],['atk','Ataque'],['dano','Dano']];
@@ -117,11 +141,11 @@ const KEY='jlurpg-fichas-v2',n=v=>+v||0,$=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const blank=()=>({id:uid(),nome:'',civil:'',ident:'Secreta',tier:'D',origem:'',arq:'',arqHab:[],porque:'',como:'',porquem:'',attr:{agi:0,pot:0,men:0,pre:0,res:0,esp:0},detExtra:0,defB:0,rd:0,atkB:0,danoAt:'pot',
- homebrews:[],lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
+ foto:'',fotoY:20,homebrews:[],lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
 let DB=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.list)return r}catch(e){}const f=blank();return{cur:f.id,list:{[f.id]:f}}})();
 Object.values(DB.list).forEach(f=>{const b0=blank();for(const k in b0)if(k!=='id'&&f[k]===undefined)f[k]=b0[k];f.attr=Object.assign({},b0.attr,f.attr);f.cond=Object.assign({},b0.cond,f.cond);f.tAdd=f.tAdd||0;f.unicos=f.unicos||[];f.auto=f.auto||{c:[],t:[]};f.paxLog=f.paxLog||[];f.status=f.status||[];f.lims=f.lims||[];if(f.limExtra&&!f.lims.length)f.lims=[{n:f.limExtra,txt:f.limTxt||''}];f.acoes=f.acoes||0;f.atkN=f.atkN||0;if(f.paxBase===undefined)f.paxBase=null});
 let S=DB.list[DB.cur];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){try{setMsg('Não foi possível salvar: o armazenamento do navegador está cheio. Gere um backup e remova fichas ou fotos grandes.')}catch(x){}}};
 const OR=()=>D.origens.find(o=>o.n===S.origem);
 const PW=name=>D.poderes.find(p=>p.n===name);
 function inKit(p){const o=OR();if(!o||o.n==='Clone')return true;
@@ -223,7 +247,7 @@ const AHP={'Fluidez Marcial':'1 Grau em Artes Marciais ou Armas Brancas','Artist
 function topbar(c){const T=c.T,cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det),c.dm));
  return`<div class="tools"><select data-a="ficha" aria-label="Ficha">${Object.values(DB.list).map(f=>`<option value="${f.id}"${f.id===S.id?' selected':''}>${E(f.nome||'Herói sem nome')}</option>`).join('')}</select>
  <button class="btn pri" data-a="nova">Nova</button><button class="btn" data-a="dup">Duplicar</button><button class="btn" data-a="del" id="delb">Excluir</button><button class="btn" data-a="pdf">Salvar em PDF</button><button class="btn" data-a="theme" aria-label="Alternar modo claro e escuro">${effDark()?'☀ Modo claro':'☾ Modo escuro'}</button></div>
- <header class="panel top"><div class="logo">JLURPG · Ficha de Herói</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><input class="nome" data-k="nome" value="${E(S.nome)}" placeholder="Nome do Herói" aria-label="Nome do Herói" style="flex:1;min-width:200px">
+ <header class="panel top"><div class="logo">JLURPG · Ficha de Herói</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="fslot${S.foto?' has':''}" data-a="fotoopen" title="Foto do personagem: clique para enviar ou usar um link" aria-label="Foto do personagem">${S.foto?`<img class="foto" src="${E(S.foto)}" alt="Retrato de ${E(S.nome||'herói')}" style="${fotoStyle()}">`:'＋<br>foto'}</button><input class="nome" data-k="nome" value="${E(S.nome)}" placeholder="Nome do Herói" aria-label="Nome do Herói" style="flex:1;min-width:200px">
  <div class="tiers" role="group" aria-label="Tier" style="margin:0">${TK.map(t=>`<button class="tc ${t===S.tier?'on':''}" style="--c:${TC[t]}" data-a="tier" data-v="${t}" aria-pressed="${t===S.tier}" title="${E(D.tiers[t].nm+' · '+D.tiers[t].pax+' PAX')}"><b>${t}</b></button>`).join('')}</div></div>
  <div class="stats" style="margin-top:10px">${st('PAX gastos',`<span id="paxv" class="${c.left<0?'bad':''}" style="display:inline;font:inherit;color:inherit">${c.tot} / ${c.pool}</span>`)}
  <div class="st" title="${E(TIP['Determinação'])}"><span>Determinação</span><b>${cur} / ${c.dm}${n(S.detTemp)?` <small style="font-size:.9rem">+${n(S.detTemp)} temp.</small>`:''}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="btn" data-a="dsp" data-d="-1" aria-label="Gastar 1">−1</button><button class="btn" data-a="dsp" data-d="1" aria-label="Recuperar 1">+1</button></div></div>
@@ -330,7 +354,7 @@ function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S
  const stat=S.status.map(x=>`<span class="sh-pill">${E(x)}</span>`).join('');
  const log=[...S.paxLog].sort((a,b)=>(a.d||'').localeCompare(b.d||''));
  return`<div class="tools pv-tools"><button class="btn" data-a="pdfback">← Voltar à ficha</button><button class="btn pri" data-a="pdfprint">Salvar como PDF / Imprimir</button><span class="mut" style="color:var(--ink)">Na janela de impressão, escolha "Salvar como PDF" e desative "Cabeçalhos e rodapés". Se nada abrir, use Ctrl+P (Cmd+P no Mac).</span></div>
- <article class="sheet" style="--t:${col}"><div class="sh-head"><div><div class="sh-logo">JLURPG · Ficha de Herói</div><div class="sh-name">${E(S.nome||'Herói sem nome')}</div>
+ <article class="sheet" style="--t:${col}"><div class="sh-head">${S.foto?`<div class="sh-photo"><img class="foto" src="${E(S.foto)}" alt="" style="${fotoStyle()}"></div>`:''}<div style="flex:1"><div class="sh-logo">JLURPG · Ficha de Herói</div><div class="sh-name">${E(S.nome||'Herói sem nome')}</div>
  <div class="sh-sub">${S.civil?E(S.civil)+' · ':''}Identidade ${S.ident}${o?' · '+E(o.n):''}${S.arq?' · '+E(S.arq):''}</div></div><div class="sh-tier" style="background:${col}">${S.tier}<small>${T.nm}</small></div></div>
  <div class="sh-grid">${box('PAX gastos',`${c.tot} / ${c.pool}`)}${box('Determinação',`${cur} / ${c.dm}`,n(S.detTemp)?'+'+n(S.detTemp)+' temporária':'')}${box('Defesa',c.def)}${box('Esquivar',c.def+c.A.agi)}${box('Bloquear',c.def+c.A.res)}${box('RD',c.rd)}${box('Iniciativa',sg(c.ini))}${box('Ataque',sg(c.atk))}${box('Roteiro',S.roteiro)}</div>
  ${sh('Atributos')}<div class="sh-grid">${AT.map(([k,nm])=>box(nm,sg(c.A[k]),c.m[k]?`base +${S.attr[k]} (bônus ${sg(c.m[k])})`:'')).join('')}</div>
@@ -348,16 +372,18 @@ function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S
  <div class="sh-foot">Gerada em ${new Date().toLocaleDateString('pt-BR')} · Ficha não oficial feita por fã. JLURPG © DC / Warner Bros. Discovery / D20 Culture.</div></article>`}
 function render(){const c=calc();if(PV){document.title='Ficha - '+(S.nome||'Heroi');$('app').innerHTML=pdfView(c);return}document.title=TITLE0;document.documentElement.style.setProperty('--t',TC[S.tier]);
  const fns={pers:tabPers,cmb:tabCmb,def:tabDef,hab:tabHab,inv:tabInv,not:tabNot},body=PRINT?(c=>['pers','cmb','def','hab','inv'].map(k=>fns[k](c)).join('')):(fns[TAB]||tabPers);
- $('app').innerHTML=topbar(c)+body(c);refresh()}
+ $('app').innerHTML=topbar(c)+body(c)+fotoModal();refresh()}
 
 function setPath(k,v){const p=k.split('.');let o=S;while(p.length>1)o=o[p.shift()];o[p[0]]=v}
 function refresh(){const c=calc();const a=$('alerts');if(a)a.innerHTML=alerts(c).map(x=>`<li>${E(x)}</li>`).join('');const pv=$('paxv');if(pv){pv.textContent=`${c.tot} / ${c.pool}`;const st2=(id,v)=>{const x=$(id);if(x)x.textContent=v};st2('pxe',c.earned);st2('pxp',c.pool);st2('pxg',c.tot);st2('pxl',c.left);const pl=$('pxl');if(pl)pl.className=c.left<0?'bad':'';pv.className=c.left<0?'bad':'';{const q=$('paxl');if(q)q.textContent=c.left>=0?c.left+' restantes':-c.left+' a mais'}}}
 document.addEventListener('input',e=>{const el=e.target;
+ if(el.hasAttribute('data-fu')){FU=el.value;return}
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
  if(el.dataset.k){setPath(el.dataset.k,el.type==='checkbox'?el.checked:(el.hasAttribute('data-num')?n(el.value):el.value));save();refresh();return}
  const a=el.dataset.a,i=+el.dataset.i;
- if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='hbt'){S.homebrews[i][el.dataset.f]=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='pbase'){S.paxBase=el.value===''?null:n(el.value);refresh()}else if(a==='plv'){S.paxLog[i].v=n(el.value);refresh()}else if(a==='pln'){S.paxLog[i].nt=el.value}else if(a==='pld'){S.paxLog[i].d=el.value}else if(a==='ple'){S.paxLog[i].ed=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
-document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,v=el.dataset.v,i=+el.dataset.i,tog=(arr,x)=>{const j=arr.indexOf(x);j<0?arr.push(x):arr.splice(j,1)};
+ if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='fotoy'){S.fotoY=n(el.value);document.querySelectorAll('img.foto').forEach(im=>{im.style.objectPosition='50% '+S.fotoY+'%'})}else if(a==='hbt'){S.homebrews[i][el.dataset.f]=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='pbase'){S.paxBase=el.value===''?null:n(el.value);refresh()}else if(a==='plv'){S.paxLog[i].v=n(el.value);refresh()}else if(a==='pln'){S.paxLog[i].nt=el.value}else if(a==='pld'){S.paxLog[i].d=el.value}else if(a==='ple'){S.paxLog[i].ed=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a==='fotofile'){if(el.files&&el.files[0])loadFotoBlob(el.files[0]);return}
+const a=el.dataset.a,v=el.dataset.v,i=+el.dataset.i,tog=(arr,x)=>{const j=arr.indexOf(x);j<0?arr.push(x):arr.splice(j,1)};
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
  if(el.dataset.k&&['defB','atkB','rd'].includes(el.dataset.k)){save();render();return}
  if(el.dataset.s){const k=el.dataset.s;S[k]=el.value;if(k==='arq'){S.arqHab=[];syncAuto()}if(k==='origem'){S.powers.forEach(r=>{r.free=false});applyOrigin()}}
@@ -385,7 +411,8 @@ document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,v=el.dat
  else return;
  save();render()});
 let armed=false;
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FOTOMODAL){FOTOMODAL=false;render()}});
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('modal-bg')){FOTOMODAL=false;render();return}const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a==='tier')S.tier=b.dataset.v;
  else if(a==='attr'){const k=b.dataset.k2;S.attr[k]=Math.max(0,S.attr[k]+n(b.dataset.d))}
  else if(a==='dext')S.detExtra=Math.max(0,S.detExtra+n(b.dataset.d));
@@ -400,6 +427,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='acao'){S.acoes=i<S.acoes?i:i+1}
  else if(a==='atkn'){S.atkN=Math.max(0,S.atkN+n(b.dataset.d))}
  else if(a==='novoturno'){S.acoes=0;S.atkN=0}
+ else if(a==='fotolink'){const u=FU.trim();if(!/^(https?:\/\/|data:image\/)/i.test(u)){setMsg('Cole um link que comece com http:// ou https://');return}S.foto=u;FOTOMODAL=false}
+ else if(a==='fotoimp'){importFoto(FU.trim());return}
+ else if(a==='fotodel'){S.foto='';FOTOMODAL=false}
+ else if(a==='fotoopen'){FOTOMODAL=true}
+ else if(a==='fotoclose'){FOTOMODAL=false}
+ else if(a==='fmode'){FMODE=b.dataset.v}
  else if(a==='hbadd')S.homebrews.push({n:'',tipo:'Poder',g:1,custo:0,on:true,pg:false,ex:true,desc:'',ativ:'',cdet:'',m:{}});
  else if(a==='hbdel')S.homebrews.splice(i,1);
  else if(a==='hbtog')S.homebrews[i].ex=!S.homebrews[i].ex;
@@ -427,6 +460,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='load'){try{const f=Object.assign(blank(),JSON.parse($('bk').value));f.id=uid();DB.list[f.id]=f;DB.cur=f.id;S=f}catch(x){$('msg').textContent='Código inválido. Cole o texto completo gerado pelo backup.';return}}
  else return;
  save();render()});
+document.addEventListener('error',e=>{const x=e.target;if(x&&x.classList&&x.classList.contains('foto')){x.style.display='none';setMsg('A imagem do link não carregou (o site de origem pode bloquear links externos). Envie o arquivo.')}},true);
 document.addEventListener('toggle',e=>{if(e.target.id==='paxd')PAXOPEN=e.target.open},true);
 render();
 </script>
