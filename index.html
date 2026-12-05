@@ -141,9 +141,9 @@ const KEY='jlurpg-fichas-v2',n=v=>+v||0,$=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const blank=()=>({id:uid(),nome:'',civil:'',ident:'Secreta',tier:'D',origem:'',arq:'',arqHab:[],porque:'',como:'',porquem:'',attr:{agi:0,pot:0,men:0,pre:0,res:0,esp:0},detExtra:0,defB:0,rd:0,atkB:0,danoAt:'pot',
- foto:'',fotoY:20,mentor:{t:'',a:''},pereneC:'',reacao:false,dupla:false,pet:{a1:'',a2:'',nt:''},extraBuy:{},homebrews:[],lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
+ foto:'',fotoY:20,mentor:{t:'',a:''},pereneC:'',reacao:false,dupla:false,pet:{a1:'',a2:'',nt:''},extraBuy:{},homebrews:[],lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxExtra:0,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
 let DB=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.list)return r}catch(e){}const f=blank();return{cur:f.id,list:{[f.id]:f}}})();
-Object.values(DB.list).forEach(f=>{const b0=blank();for(const k in b0)if(k!=='id'&&f[k]===undefined)f[k]=b0[k];f.attr=Object.assign({},b0.attr,f.attr);f.cond=Object.assign({},b0.cond,f.cond);f.tAdd=f.tAdd||0;f.unicos=f.unicos||[];f.auto=f.auto||{c:[],t:[]};f.paxLog=f.paxLog||[];f.status=f.status||[];f.lims=f.lims||[];if(f.limExtra&&!f.lims.length)f.lims=[{n:f.limExtra,txt:f.limTxt||''}];f.acoes=f.acoes||0;f.atkN=f.atkN||0;if(f.paxBase===undefined)f.paxBase=null});
+Object.values(DB.list).forEach(f=>{const b0=blank();for(const k in b0)if(k!=='id'&&f[k]===undefined)f[k]=b0[k];f.attr=Object.assign({},b0.attr,f.attr);f.cond=Object.assign({},b0.cond,f.cond);f.tAdd=f.tAdd||0;f.unicos=f.unicos||[];f.auto=f.auto||{c:[],t:[]};f.paxLog=f.paxLog||[];f.status=f.status||[];f.lims=f.lims||[];if(f.limExtra&&!f.lims.length)f.lims=[{n:f.limExtra,txt:f.limTxt||''}];f.acoes=f.acoes||0;f.atkN=f.atkN||0;if(f.paxBase===undefined)f.paxBase=null;if(typeof f.paxExtra!=='number')f.paxExtra=f.paxLog.reduce((x,l)=>x+(+l.v||0),0)});
 let S=DB.list[DB.cur];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){try{setMsg('Não foi possível salvar: o armazenamento do navegador está cheio. Gere um backup e remova fichas ou fotos grandes.')}catch(x){}}};
 const OR=()=>D.origens.find(o=>o.n===S.origem);
@@ -214,7 +214,7 @@ function calc(){const T=D.tiers[S.tier],hum=S.origem==='Humano',{m,src,notes}=mo
  let tr=0,fs=false;const bil=S.tracos.some(x=>x.n==='Bilionário');S.tracos.forEach(x=>{if(fr.t.includes(x.n))return;let c=+x.c;if(bil&&DISC.includes(x.n))c=Math.max(1,c-3);if(hum&&!fs&&c===4){c=0;fs=true}tr+=c});Object.keys(S.extraBuy||{}).forEach(k=>{const t0=S.tracos.find(x=>x.n===k);if(t0)tr+=n(S.extraBuy[k])*(+t0.c)});
  const eq=S.armas.reduce((x,a)=>x+1+(a.af?5:0),0)+(D.equip.armadura.find(x=>x[0]===S.armadura)||[0,0])[1]+S.material.reduce((x,k)=>x+(D.equip.material.find(y=>y[0]===k)||[0,0])[1],0)+S.apet.length+S.extras.reduce((x,e)=>x+n(e.p),0)+S.unicos.reduce((x,u)=>x+uCost(u),0);
  const de=S.detExtra*2,tot=a+pw+cn+tr+eq+de;
- const earned=S.paxLog.reduce((x,l)=>x+n(l.v),0),pool=(S.paxBase==null?T.pax:n(S.paxBase))+earned;
+ const earned=n(S.paxExtra),pool=(S.paxBase==null?T.pax:n(S.paxBase))+earned;
  return{T,A,m,src,notes,a,pw,cn,tr,eq,de,tot,earned,pool,left:pool-tot,dm:T.det+A.esp+A.res+S.detExtra+n(S.detB)+m.det,def:T.def+n(S.defB)+m.def,rd:n(S.rd)+m.rd,ini:10+A.agi+m.ini+n(S.iniB)-(S.arq==='O Gênio'?A.men:0),atk:T.atk+A.pre+n(S.atkB)+m.atk,dano:T.dado+sg((A[S.danoAt]||0)+m.dano)}}
 function alerts(c){const T=c.T,o=OR(),L=[];
  if(c.left<0)L.push(`PAX gastos passam do total disponível em ${-c.left}.`);
@@ -252,18 +252,10 @@ function turnoPanel(c){const pen=S.atkN>0?-5*S.atkN:0;
  ${S.status.length?`<ul style="margin:8px 0 0;padding-left:18px">${S.status.map(nm=>`<li><b>${E(nm)}</b>: ${E((D.regras.status.find(x=>x[0]===nm)||[])[1]||'')}</li>`).join('')}</ul>`:'<p class="mut">Nenhum Status ativo.</p>'}</section>`}
 function regrasPanel(){const R=D.regras,tb=R.tensao,li=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`,dt=(h,b)=>`<details class="panel"><summary>${h}</summary>${b}</details>`,tbl=(h,rows)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,k)=>`<td>${k===0?'<b>'+E(x)+'</b>':E(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
  return dt('Regras: testes e Tensão',li(R.testes)+tbl(tb.cols,tb.rows))+dt('Regras: combate',li(R.combate)+`<p class="mut">${E(R.alcance)}</p>`)+dt('Regras: ações de combate',tbl(['Ação','Custo','Efeito'],R.acoes))+dt('Regras: Status',tbl(['Status','Efeito'],R.status))+dt('Regras: Pontos de Roteiro e Dado de Crise',li(R.roteiro))+dt('Regras: Cenas de Resgate',li(R.resgate))+dt('Regras: Interlúdio',li(R.interludio))+`<p class="mut">Resumos escritos por mim a partir do livro; para o texto completo e as exceções, consulte o Capítulo 6.</p>`}
-function paxPanel(c){const L=S.paxLog.map((x,i)=>[x,i]).sort((a,b)=>(b[0].d||'').localeCompare(a[0].d||''));
- return`<details class="panel" id="paxd"${PAXOPEN?' open':''}><summary>Registro de PAX: ganhos e totais</summary>
- <div class="stats"><div class="st"><span>Base (tabela do Tier)</span><input type="number" min="0" data-a="pbase" value="${S.paxBase==null?'':S.paxBase}" placeholder="${c.T.pax}" aria-label="Base de PAX"></div>
- <div class="st"><span>Ganhos registrados</span><b id="pxe">${c.earned}</b></div><div class="st"><span>Total disponível</span><b id="pxp">${c.pool}</b></div>
- <div class="st"><span>Gastos na ficha</span><b id="pxg">${c.tot}</b></div><div class="st"><span>Para gastar</span><b id="pxl" class="${c.left<0?'bad':''}">${c.left}</b></div></div>
- <h3>Registrar ganho</h3><div class="g3"><div><label>Data</label><input type="date" data-pd="d" value="${E(PD.d)}"></div><div><label>Edição / sessão</label><input data-pd="ed" value="${E(PD.ed)}" placeholder="Ex.: A Queda de Gotham"></div>
- <div><label>Motivo</label><select data-pd="tp">${opt(PTIPOS,PD.tp)}</select></div></div>
- <div class="r" style="display:flex;gap:6px;flex-wrap:wrap;align-items:end;margin-top:8px"><div style="width:90px"><label>PAX</label><input type="number" data-pd="v" value="${PD.v}"></div>
- ${[1,2,3,4,5].map(k=>`<button class="btn" data-a="pdq" data-v="${k}">+${k}</button>`).join('')}
- <div style="flex:1;min-width:160px"><label>Nota</label><input data-pd="nt" value="${E(PD.nt)}" placeholder="Opcional"></div><button class="btn pri" data-a="padd2">Registrar PAX</button></div>
- <p class="mut">Pelo livro, o Editor distribui PAX no fim de cada Edição: 1 a 2 numa vitória amarga, 3 a 5 numa missão bem-sucedida, mais 1 de Bônus de Heroísmo por destaque individual. Nunca por inimigo derrotado. Ajuste a base se o seu Editor usar o total do Tier como referência.</p>
- ${L.length?`<h3>Histórico</h3>${L.map(([x,i])=>`<div class="li"><div class="r"><input type="date" data-a="pld" data-i="${i}" value="${E(x.d)}" style="width:auto"><input data-a="ple" data-i="${i}" value="${E(x.ed)}" placeholder="Edição" style="flex:1;min-width:120px"><input type="number" data-a="plv" data-i="${i}" value="${n(x.v)}" style="width:80px" aria-label="PAX"><button class="sb" data-a="pdel2" data-i="${i}" aria-label="Remover">×</button></div><div class="mut">${E(x.tp||'')}</div><input data-a="pln" data-i="${i}" value="${E(x.nt||'')}" placeholder="Nota" style="margin-top:4px"></div>`).join('')}`:'<p class="mut">Nenhum ganho registrado ainda.</p>'}</details>`}
+function paxPanel(c){
+ return sec('PAX',`<div class="stats"><div class="st"><span>Total disponível</span><b id="pxp">${c.pool}</b></div><div class="st"><span>Gastos na ficha</span><b id="pxg">${c.tot}</b></div><div class="st"><span>Para gastar</span><b id="pxl" class="${c.left<0?'bad':''}">${c.left}</b></div></div>
+ <div style="margin-top:12px;max-width:260px"><label for="pxin">PAX ganhos em jogo (total)</label><input id="pxin" type="number" inputmode="numeric" min="0" data-k="paxExtra" data-num value="${n(S.paxExtra)}"></div>
+ <p class="mut">Total disponível = ${S.paxBase==null?c.T.pax:n(S.paxBase)} PAX do Tier + PAX ganhos. Quando o Editor der mais PAX, some aqui.</p>`)}
 const TABS=[['pers','Personagem'],['cmb','Combate'],['def','Defesa'],['hab','Habilidades'],['inv','Inventário'],['not','Notas']];
 let TAB='pers';try{TAB=localStorage.getItem('jlurpg-tab')||'pers'}catch(e){}
 let PAXOPEN=false,PRINT=false,PV=false;const TITLE0=document.title;
@@ -399,8 +391,7 @@ function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S
  const arqh=S.arqHab.map(h=>`<b>${E(h)}</b>: ${E(D.desc.arqhab[h]||'')}`);
  const conds=[['c','Cansado'],['f','Ferido'],['k','K.O.']].map(([k,l])=>`<span style="margin-right:14px"><span class="sh-ck">${S.cond[k]?'✕':''}</span>${l}</span>`).join('');
  const stat=S.status.map(x=>`<span class="sh-pill">${E(x)}</span>`).join('');
- const log=[...S.paxLog].sort((a,b)=>(a.d||'').localeCompare(b.d||''));
- return`<div class="tools pv-tools"><button class="btn" data-a="pdfback">← Voltar à ficha</button><button class="btn pri" data-a="pdfprint">Salvar como PDF / Imprimir</button><span class="mut" style="color:var(--ink)">Na janela de impressão, escolha "Salvar como PDF" e desative "Cabeçalhos e rodapés". Se nada abrir, use Ctrl+P (Cmd+P no Mac).</span></div>
+  return`<div class="tools pv-tools"><button class="btn" data-a="pdfback">← Voltar à ficha</button><button class="btn pri" data-a="pdfprint">Salvar como PDF / Imprimir</button><span class="mut" style="color:var(--ink)">Na janela de impressão, escolha "Salvar como PDF" e desative "Cabeçalhos e rodapés". Se nada abrir, use Ctrl+P (Cmd+P no Mac).</span></div>
  <article class="sheet" style="--t:${col}"><div class="sh-head">${S.foto?`<div class="sh-photo"><img class="foto" src="${E(S.foto)}" alt="" style="${fotoStyle()}"></div>`:''}<div style="flex:1"><div class="sh-logo">JLURPG · Ficha de Herói</div><div class="sh-name">${E(S.nome||'Herói sem nome')}</div>
  <div class="sh-sub">${S.civil?E(S.civil)+' · ':''}Identidade ${S.ident}${o?' · '+E(o.n):''}${S.arq?' · '+E(S.arq):''}</div></div><div class="sh-tier" style="background:${col}">${S.tier}<small>${T.nm}</small></div></div>
  <div class="sh-grid">${box('PAX gastos',`${c.tot} / ${c.pool}`)}${box('Determinação',`${cur} / ${c.dm}`,n(S.detTemp)?'+'+n(S.detTemp)+' temporária':'')}${box('Defesa',c.def)}${box('Esquivar',c.def+c.A.agi)}${box('Bloquear',c.def+c.A.res+c.m.bloq)}${box('RD',c.rd)}${box('Iniciativa',sg(c.ini))}${box('Ataque',sg(c.atk))}${box('Roteiro',S.roteiro)}</div>
@@ -416,7 +407,7 @@ function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S
  ${c.src.length||c.notes.length?`${sh('Bônus automáticos')}<div>${c.src.map(s=>`<span class="sh-pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}${c.notes.map(x=>`<span class="sh-pill">${E(x)}</span>`).join('')}</div>`:''}
  ${S.porque||S.como||S.porquem?`${sh('Conceito')}<div class="sh-cols"><div><b>Por que luta?</b><div class="sh-txt">${E(S.porque)}</div></div><div><b>Como luta?</b><div class="sh-txt">${E(S.como)}</div><b>Por quem luta?</b><div class="sh-txt">${E(S.porquem)}</div></div></div>`:''}
  ${S.notas?`${sh('Notas e história')}<div class="sh-txt">${E(S.notas)}</div>`:''}
- ${log.length?`${sh('Registro de PAX')}<table><tr><th>Data</th><th>Edição</th><th>Motivo</th><th>PAX</th></tr>${log.map(l=>`<tr><td>${E(l.d)}</td><td>${E(l.ed)}</td><td>${E(l.tp||'')}${l.nt?' · '+E(l.nt):''}</td><td>${n(l.v)}</td></tr>`).join('')}</table>`:''}
+ 
  <div class="sh-foot">Gerada em ${new Date().toLocaleDateString('pt-BR')} · Ficha não oficial feita por fã. JLURPG © DC / Warner Bros. Discovery / D20 Culture.</div></article>`}
 function render(){const c=calc();if(PV){document.title='Ficha - '+(S.nome||'Heroi');$('app').innerHTML=pdfView(c);return}document.title=TITLE0;document.documentElement.style.setProperty('--t',TC[S.tier]);
  const fns={pers:tabPers,cmb:tabCmb,def:tabDef,hab:tabHab,inv:tabInv,not:tabNot},body=PRINT?(c=>['pers','cmb','def','hab','inv'].map(k=>fns[k](c)).join('')):(fns[TAB]||tabPers);
@@ -429,7 +420,7 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
  if(el.dataset.k){setPath(el.dataset.k,el.type==='checkbox'?el.checked:(el.hasAttribute('data-num')?n(el.value):el.value));save();refresh();return}
  const a=el.dataset.a,i=+el.dataset.i;
- if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='petn'){S.pet=S.pet||{};S.pet.nt=el.value}else if(a==='fotoy'){S.fotoY=n(el.value);document.querySelectorAll('img.foto').forEach(im=>{im.style.objectPosition='50% '+S.fotoY+'%'})}else if(a==='hbt'){S.homebrews[i][el.dataset.f]=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='pbase'){S.paxBase=el.value===''?null:n(el.value);refresh()}else if(a==='plv'){S.paxLog[i].v=n(el.value);refresh()}else if(a==='pln'){S.paxLog[i].nt=el.value}else if(a==='pld'){S.paxLog[i].d=el.value}else if(a==='ple'){S.paxLog[i].ed=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
+ if(a==='armanome'){S.armas[i].n=el.value}else if(a==='exn'){S.extras[i].n=el.value}else if(a==='pnote'){S.powers[i].nt=el.value}else if(a==='petn'){S.pet=S.pet||{};S.pet.nt=el.value}else if(a==='fotoy'){S.fotoY=n(el.value);document.querySelectorAll('img.foto').forEach(im=>{im.style.objectPosition='50% '+S.fotoY+'%'})}else if(a==='hbt'){S.homebrews[i][el.dataset.f]=el.value}else if(a==='limt'){S.lims[i].txt=el.value}else if(a==='un'){S.unicos[i].n=el.value}else if(a==='exp'){S.extras[i].p=n(el.value);refresh()}else return;save()});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.a==='fotofile'){if(el.files&&el.files[0])loadFotoBlob(el.files[0]);return}
 const a=el.dataset.a,v=el.dataset.v,i=+el.dataset.i,tog=(arr,x)=>{const j=arr.indexOf(x);j<0?arr.push(x):arr.splice(j,1)};
  if(el.dataset.pd){PD[el.dataset.pd]=el.value;return}
@@ -463,16 +454,13 @@ const a=el.dataset.a,v=el.dataset.v,i=+el.dataset.i,tog=(arr,x)=>{const j=arr.in
  else return;
  save();render()});
 let armed=false;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FOTOMODAL){FOTOMODAL=false;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FOTOMODAL){FOTOMODAL=false;render()}if(e.key==='Enter'&&e.target&&e.target.dataset&&(e.target.dataset.pd==='v'||e.target.dataset.pd==='nt')){e.preventDefault();addPax()}});
 document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('modal-bg')){FOTOMODAL=false;render();return}const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
  if(a==='tier')S.tier=b.dataset.v;
  else if(a==='attr'){const k=b.dataset.k2;S.attr[k]=Math.max(0,S.attr[k]+n(b.dataset.d))}
  else if(a==='dext')S.detExtra=Math.max(0,S.detExtra+n(b.dataset.d));
  else if(a==='pdel')S.powers.splice(i,1);
- else if(a==='pdq'){PD.v=b.dataset.v;save();render();return}
- else if(a==='padd2'){if(!n(PD.v))return;S.paxLog.push({id:uid(),d:PD.d,ed:PD.ed,tp:PD.tp,v:n(PD.v),nt:PD.nt});PD.v='';PD.nt=''}
- else if(a==='pdel2')S.paxLog.splice(i,1);
- else if(a==='dsp'){const dm=calc().dm;let d=n(b.dataset.d);if(d<0&&n(S.detTemp)>0){const u=Math.min(n(S.detTemp),-d);S.detTemp=n(S.detTemp)-u;d+=u}S.det=Math.max(0,Math.min(dm,(S.det==null?dm:n(S.det))+d))}
+    else if(a==='dsp'){const dm=calc().dm;let d=n(b.dataset.d);if(d<0&&n(S.detTemp)>0){const u=Math.min(n(S.detTemp),-d);S.detTemp=n(S.detTemp)-u;d+=u}S.det=Math.max(0,Math.min(dm,(S.det==null?dm:n(S.det))+d))}
  else if(a==='dtemp')S.detTemp=Math.max(0,n(S.detTemp)+n(b.dataset.d));
  else if(a==='reconectar')S.detTemp=D.tiers[S.tier].n+1;
  else if(a==='dfull'){S.det=null}
