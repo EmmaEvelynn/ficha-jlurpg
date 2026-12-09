@@ -168,7 +168,7 @@ function fotoModal(){if(!FOTOMODAL)return'';const has=!!S.foto;
  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px">${has?`<button class="btn" data-a="fotodel">Remover foto</button>`:'<span></span>'}<button class="btn pri" data-a="fotoclose">Fechar</button></div></div></div>`}
 const sg=v=>v<0?String(v):'+'+v;
 const HBT=['Poder','Habilidade','Traço','Item','Outro'];
-const HBK=[['agi','Agilidade'],['pot','Potência'],['men','Mente'],['pre','Precisão'],['res','Resistência'],['esp','Espírito'],['def','Defesa'],['rd','RD'],['ini','Iniciativa'],['det','Determinação máx.'],['atk','Ataque'],['dano','Dano']];
+const HBK=[['agi','Agilidade'],['pot','Potência'],['men','Mente'],['pre','Precisão'],['res','Resistência'],['esp','Espírito'],['def','Defesa'],['rd','RD'],['ini','Iniciativa'],['det','Determinação máx.'],['atk','Ataque'],['dano','Dano'],['esq','Esquiva'],['blq','Bloqueio']];
 const KEY='jlurpg-fichas-v2',n=v=>+v||0,$=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -236,8 +236,8 @@ const TEC={
 'Mestre da Lâmina':(g,ad)=>{if(hasTp('Cortante'))ad('Mestre da Lâmina (arma cortante)',{agi:g})},
 'Mestre da Perfuração':(g,ad,m)=>{if(hasTp('Perfurante')){ad('Mestre da Perfuração (arma perfurante)',{pre:g});m.pdmg+=g}},
 'Mira Mortífera':(g,ad,m)=>{ad('Mira Mortífera',{pre:g});m.rdmg+=g}};
-const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa',det:'Determinação',atk:'Ataque',dano:'Dano'};
-function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,det:0,atk:0,dano:0,udmg:0,watk:0,wdmg:0,pdmg:0,rdmg:0,bloq:0,potMin:0},src=[],notes=[];
+const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa',det:'Determinação',atk:'Ataque',dano:'Dano',esq:'Esquiva',blq:'Bloqueio'};
+function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,det:0,atk:0,dano:0,esq:0,blq:0,udmg:0,watk:0,wdmg:0,pdmg:0,rdmg:0,bloq:0,potMin:0},src=[],notes=[];
  const add=(who,o)=>{for(const k in o)if(o[k]){m[k]+=o[k];src.push([k,o[k],who])}};
  const e={};const put=(nm,g,via)=>{if(!e[nm]||g>e[nm][0])e[nm]=[g,via]};
  S.powers.forEach(r=>{put(r.n,r.g,'');(GR[r.n]||[]).forEach(x=>{if(!NEEDON[r.n]||r.on)put(x,r.g,r.n)})});
@@ -379,10 +379,10 @@ function tabDef(c){const ar=D.equip.armadura.find(a=>a[0]===S.armadura);
  return detCard(c).replace('<div class="st" style="grid-column:1/-1"','<div class="st panel" style="margin-bottom:14px"')
  +sec('Determinação temporária',`<div class="at"><span title="${E('Identidade Secreta, Interlúdio, Reconectar-se: bônus de Determinação igual a Tier +1, até ser gasto ou até o fim da Edição. É gasto antes da Determinação normal.')}">Reconectar-se <span class="mut">(Tier +1, dura até ser gasta ou até o fim da Edição)</span></span><div class="step"><button class="sb" data-a="dtemp" data-d="-1" aria-label="Menos">−</button><b>${n(S.detTemp)}</b><button class="sb" data-a="dtemp" data-d="1" aria-label="Mais">+</button></div></div><button class="btn" data-a="reconectar">Reconectar-se agora (+${D.tiers[S.tier].n+1})</button>`)
  +sec('Defesa e Resistência',`<div class="stats">${st('Defesa',c.def,`<input type="number" data-k="defB" data-num value="${S.defB}" aria-label="Bônus de Defesa" title="Bônus de Defesa">`)}
- ${st('Esquivar (Reação)',c.def+c.A.agi)}${st('Bloquear (Reação)',c.def+c.A.res+c.m.bloq)}
+ ${st('Esquivar (Reação)',c.def+c.A.agi+c.m.esq)}${st('Bloquear (Reação)',c.def+c.A.res+c.m.bloq+c.m.blq)}
  ${st('RD',c.rd,`<input type="number" min="0" data-k="rd" data-num value="${S.rd}" aria-label="RD extra" title="RD extra manual">`)}</div>
  <p class="mut">Defesa = ${c.T.def} (Tier) + bônus. Esquivar soma a Agilidade e Bloquear soma a Resistência à Defesa.</p>
- <div>${c.src.filter(s=>['def','rd'].includes(s[0])).map(s=>`<span class="pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}</div>`)
+ <div>${c.src.filter(s=>['def','rd','esq','blq'].includes(s[0])).map(s=>`<span class="pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}</div>`)
  +mechaCard(c)
  +sec('Armadura',`<select data-s="armadura"><option value="">Nenhuma</option>${D.equip.armadura.map(a=>`<option title="${E(D.desc.arm[a[0]]||'')}" value="${E(a[0])}"${a[0]===S.armadura?' selected':''}>${E(a[0])} (${a[1]} PAX)</option>`).join('')}</select>${ar?`<p class="mut">${E(D.desc.arm[ar[0]]||'')}</p>`:''}`)
  +sec('Condições',`<button class="btn" data-a="tratar" style="float:right" title="${E('Ação de Interlúdio: cura todas as Condições, sem teste.')}">Tratar Feridas (Interlúdio)</button><div class="chk" style="grid-template-columns:repeat(3,auto);justify-content:start;gap:18px">${[['c','Cansado'],['f','Ferido'],['k','K.O.']].map(([k,l])=>`<label title="${E(TIP[l]||'')}"><input type="checkbox" data-k="cond.${k}"${S.cond[k]?' checked':''}>${l}</label>`).join('')}</div>`)}
@@ -504,7 +504,7 @@ function pdfView(c){const T=c.T,o=OR(),ar=D.arq[S.arq],cur=Math.max(0,Math.min(S
  return`<div class="tools pv-tools"><button class="btn" data-a="pdfback">← Voltar à ficha</button><button class="btn pri" data-a="pdfprint">Salvar como PDF / Imprimir</button><span class="mut" style="color:var(--ink)">Na janela de impressão, escolha "Salvar como PDF" e desative "Cabeçalhos e rodapés". Se nada abrir, use Ctrl+P (Cmd+P no Mac).</span></div>
  <article class="sheet" style="--t:${col}"><div class="sh-head">${S.foto?`<div class="sh-photo"><img class="foto" src="${E(S.foto)}" alt="" style="${fotoStyle()}"></div>`:''}<div style="flex:1"><div class="sh-logo">JLURPG · Ficha de Herói</div><div class="sh-name">${E(S.nome||'Herói sem nome')}</div>
  <div class="sh-sub">${S.civil?E(S.civil)+' · ':''}Identidade ${S.ident}${o?' · '+E(o.n):''}${S.arq?' · '+E(S.arq):''}</div></div><div class="sh-tier" style="background:${col}">${S.tier}<small>${T.nm}</small></div></div>
- <div class="sh-grid">${box('PAX gastos',`${c.tot} / ${c.pool}`)}${box('Determinação',`${cur} / ${c.dm}`,n(S.detTemp)?'+'+n(S.detTemp)+' temporária':'')}${box('Defesa',c.def)}${box('Esquivar',c.def+c.A.agi)}${box('Bloquear',c.def+c.A.res+c.m.bloq)}${box('RD',c.rd)}${box('Iniciativa',sg(c.ini))}${box('Ataque',sg(c.atk))}${box('Roteiro',S.roteiro)}</div>
+ <div class="sh-grid">${box('PAX gastos',`${c.tot} / ${c.pool}`)}${box('Determinação',`${cur} / ${c.dm}`,n(S.detTemp)?'+'+n(S.detTemp)+' temporária':'')}${box('Defesa',c.def)}${box('Esquivar',c.def+c.A.agi+c.m.esq)}${box('Bloquear',c.def+c.A.res+c.m.bloq+c.m.blq)}${box('RD',c.rd)}${box('Iniciativa',sg(c.ini))}${box('Ataque',sg(c.atk))}${box('Roteiro',S.roteiro)}</div>
  ${sh('Atributos')}<div class="sh-grid">${AT.map(([k,nm])=>box(nm,sg(c.A[k]),c.m[k]?`base +${S.attr[k]} (bônus ${sg(c.m[k])})`:'')).join('')}</div>
  <p style="margin:6px 0 0">${conds}${stat?' &nbsp; Status: '+stat:''}</p>
  ${sh('Ataque e Dano')}<table><tr><th>Ataque</th><th>Bônus</th><th>Dano</th></tr>${atk.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
