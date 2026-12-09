@@ -253,7 +253,7 @@ const TEC={
 'Mestre da Lâmina':(g,ad)=>{if(hasTp('Cortante'))ad('Mestre da Lâmina (arma cortante)',{agi:g})},
 'Mestre da Perfuração':(g,ad,m)=>{if(hasTp('Perfurante')){ad('Mestre da Perfuração (arma perfurante)',{pre:g});m.pdmg+=g}},
 'Mira Mortífera':(g,ad,m)=>{ad('Mira Mortífera',{pre:g});m.rdmg+=g}};
-const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa',det:'Determinação',atk:'Ataque',dano:'Dano',esq:'Esquiva',blq:'Bloqueio'};
+const NM={agi:'Agilidade',pot:'Potência',men:'Mente',pre:'Precisão',res:'Resistência',esp:'Espírito',def:'Defesa',rd:'RD',ini:'Iniciativa',det:'Determinação',atk:'Ataque',dano:'Dano',esq:'Esquiva',blq:'Bloqueio',udmg:'Dano desarmado'};
 function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,det:0,atk:0,dano:0,esq:0,blq:0,udmg:0,watk:0,wdmg:0,pdmg:0,rdmg:0,bloq:0,potMin:0},src=[],notes=[];
  const add=(who,o)=>{for(const k in o)if(o[k]){m[k]+=o[k];src.push([k,o[k],who])}};
  const e={};const put=(nm,g,via)=>{if(!e[nm]||g>e[nm][0])e[nm]=[g,via]};
@@ -305,7 +305,7 @@ const ritAll=(p,g)=>{const a=[];for(let k=1;k<=g;k++)((p.rit||{})[k]||[]).forEac
 const OPEN=new Set(),EDIT=new Set();
 const acc=(id,sum,body,cls)=>`<details class="acc ${cls||''}" data-oid="${E(id)}"${OPEN.has(id)?' open':''}><summary>${sum}</summary><div class="accb">${body}</div></details>`;
 const habGrau=(p,h)=>{for(let g=1;g<=5;g++){if(((p.hab||{})[g]||[]).includes(h)||((p.rit||{})[g]||[]).includes(h)||(((p.pick||{}).by||{})[g]||[]).includes(h))return g}return 0};
-const habRow=(p,h)=>{const ky=p.n+'|'+h,ov=(S.txtOv||{})[ky],bk=(D.txt[p.n]||{})[h]||'',t=ov!==undefined?ov:bk,inf=(INF[p.n]||{})[h]||'',id='h|'+ky,ed=EDIT.has(id),g=habGrau(p,h);
+const habRow=(p,h)=>{const ky=p.n+'|'+h,ov=(S.txtOv||{})[ky],bk=(D.txt[p.n]||{})[h]||'',t=ov!==undefined?ov:bk,inf=actInf(p.n,h,pgOf(p.n)),id='h|'+ky,ed=EDIT.has(id),g=habGrau(p,h);
  return acc(id,`<span class="hn">${E(h)}</span>${actBtn(ky,inf,t)}`,(inf?`<p class="hinf">${E(inf)}</p>`:'')+(ed?`<textarea data-a="hov" data-ky="${E(ky)}" aria-label="Texto da habilidade">${E(t)}</textarea>`:`<p class="htx">${t?E(t):'<span class="mut">Sem texto do livro cadastrado. Use a engrenagem para escrever o seu.</span>'}</p>`)
  +`<div class="hfoot"><span>Vindo de: ${bk?'Livro Básico, pág. '+p.pag:'Adicionado manualmente'} · ${E(p.n)}${g?' (Grau '+g+')':''}${ov!==undefined&&bk?' · texto editado':''}</span><span>${ov!==undefined&&bk?`<button class="sb" data-a="hrst" data-ky="${E(ky)}" title="Voltar ao texto do livro">↺</button> `:''}<button class="sb" data-a="hedit" data-ky="${E(id)}" title="Editar texto" aria-label="Editar texto">⚙</button></span></div>`,'hab')};
 const habAcc=(r,i,p,hab)=>{let nm=hab.slice();if(p.cat==='Treinamento Marcial')nm=(r.tech||[]).filter(x=>hab.includes(x));if(p.rit)nm=nm.concat((r.rit||[]).filter(x=>ritAll(p,r.g).includes(x)));if(p.pick)nm=nm.concat((r.pk||[]).filter(x=>pickAll(p,r.g).includes(x)));nm=nm.filter((x,k)=>nm.indexOf(x)===k);
@@ -327,8 +327,46 @@ function detCard(c){const cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det),c.dm
 const ACT_EFX={
  'Criocinese|Armadura Glacial':{m:()=>({rd:3,def:2}),d:'turno'},
  'Elasticidade|Gigante Elástico':{m:()=>({pot:6,res:6,atk:6,def:6}),d:'cena'},
- 'Forma Gigante|Gigantificação':{m:g=>({pot:2*g,res:2*g,rd:g}),d:'cena'}
+ 'Forma Gigante|Gigantificação':{m:g=>({pot:2*g,res:2*g,rd:g}),d:'cena'},
+ 'Forma Minúscula|Contração Biométrica':{m:()=>({def:2}),d:'cena'},
+ 'Manipulação de Densidade|Compressão de Liga':{m:g=>({pot:g+1,res:g+1,rd:g}),d:'cena'},
+ 'Manipulação de Densidade|Diamante Inquebrável':{m:()=>({pot:6,res:6,rd:10}),d:'cena'},
+ 'Artes Marciais|Punhos de Aço (1 Ação)':{m:g=>({udmg:g+1}),d:'turno'}
 };
+/* Custos que não estão no campo de ativação: Artefatos, Tecnologia e itens com custo só no texto. {g} = Grau do poder */
+const ACT_X={
+ 'Exoesqueleto|Armamento Acoplado':'1 Ação · Custo: {g} de Determinação',
+ 'Exoesqueleto|Gerador de Campo de Força':'1 Ação · Custo: {g} de Determinação',
+ 'Exoesqueleto|Pacote de Sensores':'1 Ação · Custo: {g} de Determinação',
+ 'Exoesqueleto|Sistema de Camuflagem':'1 Ação · Custo: 2 de Determinação',
+ 'Exoesqueleto|Protocolos de Autorreparo':'1 Ação (1×/Cena) · Custo: –',
+ 'Aliado Robótico|Sensores Avançados':'Livre · Custo: 1 de Determinação',
+ 'Aliado Robótico|Módulo de Invasão (Passiva)':'Livre · Custo: 2 de Determinação',
+ 'Ampulheta do Homem-Hora|A Hora Dourada':'1 Ação · Custo: –',
+ 'Anel do Lanterna Verde|Voo':'Livre · Custo: 1 de Determinação',
+ 'Anel do Lanterna Verde|Banco de Dados':'Livre · Custo: 3 de Determinação',
+ 'Anel do Lanterna Verde|Disparo de Energia':'1 Ação · Custo: {g} de Determinação',
+ 'Anel do Lanterna Verde|Construção Civil':'Livre · Custo: 8 de Determinação',
+ 'Anel da Lanterna Violeta|Voo':'Livre · Custo: 1 de Determinação',
+ 'Anel da Lanterna Violeta|Ler o Coração':'Livre · Custo: 3 de Determinação',
+ 'Anel da Lanterna Violeta|Descarga Energética':'1 Ação · Custo: {g} de Determinação',
+ 'Anel da Lanterna Violeta|Usando um Construto':'1 Ação · Custo: –',
+ 'Anel da Lanterna Violeta|Ligação do Coração':'Reação · Custo: –',
+ 'Anel da Lanterna Violeta|Farol do Amor Verdadeiro':'Livre · Custo: 4 de Determinação',
+ 'Armadura Égide|Âncora Cinética':'Reação · Custo: 2 de Determinação',
+ 'Braceletes da Submissão|Defletir':'Reação · Custo: 2 de Determinação',
+ 'Braceletes da Submissão|Onda de Choque':'Livre · Custo: 3 de Determinação',
+ 'Lança do Destino|Dominação Metahumana':'2 Ações · Custo: 4 de Determinação',
+ 'Livro do Destino|Onisciência Crônica':'Livre · Custo: 3 de Determinação',
+ 'Tridente de Poseidon|Explosão das Águas':'Livre · Custo: 2 de Determinação',
+ 'O Escaravelho|Ativando o Escaravelho':'3 Ações · Custo: –',
+ 'Pedra Filosofal|Transmutação Irrestrita':'2 Ações · Custo: 4 de Determinação',
+ 'Orbe de Rá|Escudo Metamórfico':'Reação (1×/Cena) · Custo: 2 de Determinação'
+};
+function actInf(p,h,g){let v=(INF[p]||{})[h]||'';if(v)return v;
+ v=ACT_X[p+'|'+h];if(v)return v.replace('{g}',Math.max(1,g||1));
+ const m=h.match(/\((1 Ação|2 Ações|3 Ações|Reação|Ação Livre)\)\s*$/);return m?m[1]:''}
+const pgOf=p=>{const r=S.powers.find(x=>x.n===p);return r?r.g:1};
 const ACT_TXT=(p,h)=>{const o=(S.txtOv||{})[p+'|'+h];return o!==undefined?o:((D.txt||{})[p]||{})[h]||''};
 function actParse(inf,tx){
  if(!inf)return null;
@@ -345,7 +383,7 @@ function actParse(inf,tx){
  if(/por alvo/i.test(s0))o.man.push('+1 de Determinação por alvo adicional');
  if(/por adaptação/i.test(s0))o.man.push('1 de Determinação por adaptação');
  let m=(s0+' '+(tx||'')).match(/1×\/(Cena|Edição)|uma vez por (Edição|Cena)/i);if(m)o.lim=((m[1]||m[2])+'').toLowerCase().replace('ç','c').replace('ã','a');
- if(/dura a Cena|até o (final|fim) da Cena|1 Cena\b/i.test(s0+' '+(tx||'').slice(0,400)))o.dur='cena';
+ if(/dura a Cena|até o (final|fim) da Cena|restante da Cena|1 Cena\b/i.test(s0+' '+(tx||'').slice(0,400)))o.dur='cena';
  else if(/até o início do seu próximo Turno/i.test(tx||''))o.dur='turno';
  return o}
 function actLab(pa){const a=[];if(pa.reacao)a.push('Reação');else if(pa.acao)a.push(pa.acao+' Aç.');else a.push('Livre');if(pa.det)a.push(pa.det+' Det.');return a.join(' · ')}
@@ -660,7 +698,7 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
  else if(a==='loglimpar')S.log=[];
  else if(a==='usar'){const k=b.dataset.k,j=k.indexOf('|'),p=k.slice(0,j),h=k.slice(j+1),r=S.powers.find(x=>x.n===p);
   if(b.dataset.hb!==undefined){const hb=S.homebrews[+b.dataset.hb];if(hb)runAct({key:'hb|'+b.dataset.hb,nome:hb.n||'Homebrew',inf:hb.ativ?hb.ativ+(hb.cdet?' · Custo: '+hb.cdet+' de Determinação':''):(hb.cdet?'Livre · Custo: '+hb.cdet+' de Determinação':''),tx:hb.desc||'',hb:+b.dataset.hb},e.shiftKey)}
-  else runAct({key:k,nome:h,inf:(INF[p]||{})[h]||'',tx:ACT_TXT(p,h),g:r?r.g:1},e.shiftKey)}
+  else runAct({key:k,nome:h.replace(/\s*\((?:1 Ação|2 Ações|3 Ações|Reação|Ação Livre)\)\s*$/,''),inf:actInf(p,h,r?r.g:1),tx:ACT_TXT(p,h),g:r?r.g:1},e.shiftKey)}
  else if(a==='reacao'){S.reacao=!S.reacao}
  else if(a==='pickn'){const r=S.powers[i];r.pm=r.pm||{};r.pm[b.dataset.v]=Math.max(0,n(r.pm[b.dataset.v])+n(b.dataset.d))}
  else if(a==='xbuy'){S.extraBuy=S.extraBuy||{};S.extraBuy[b.dataset.v]=Math.max(0,n(S.extraBuy[b.dataset.v])+n(b.dataset.d))}
