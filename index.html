@@ -136,6 +136,16 @@ td,th{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid
 .hinf{margin:8px 0 0;font-size:.8rem;opacity:.75}
 .hfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;opacity:.8;margin-top:8px}
 .acc textarea{width:100%;min-height:96px;margin-top:6px}
+
+.actb{margin-left:auto;margin-right:6px;border:2px solid var(--edge);border-radius:8px;padding:2px 10px;font:700 .75rem inherit;background:var(--t);color:#fff;cursor:pointer;box-shadow:2px 2px 0 var(--shadow)}
+.actb small{font-weight:400;opacity:.9}.actb.used{background:var(--field);color:var(--mut)}
+.hbi .actb{margin-left:6px}
+#toast{display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(92vw,560px);padding:10px 16px;border:2px solid var(--edge);border-radius:10px;background:#1e2a3a;color:#fff;z-index:99;box-shadow:3px 3px 0 var(--shadow);font-size:.9rem}
+#toast.bad{background:#8a1f1f}
+.efbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:.85rem}
+.efc{border:2px solid var(--edge);border-radius:999px;padding:1px 4px 1px 10px;background:var(--field)}
+.efc i{font-style:normal;opacity:.7;font-size:.75rem}.efx{border:0;background:none;cursor:pointer;font-size:1rem;color:inherit}
+.alog{margin:0 0 8px;padding-left:18px}.alog .lx{font-size:.8rem;opacity:.75}
 </style>
 </head>
 <body>
@@ -173,7 +183,7 @@ const KEY='jlurpg-fichas-v2',n=v=>+v||0,$=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const blank=()=>({id:uid(),nome:'',civil:'',ident:'Secreta',tier:'D',origem:'',arq:'',arqHab:[],porque:'',como:'',porquem:'',attr:{agi:0,pot:0,men:0,pre:0,res:0,esp:0},detExtra:0,defB:0,rd:0,atkB:0,danoAt:'pot',
- foto:'',fotoY:20,mentor:{t:'',a:''},pereneC:'',reacao:false,dupla:false,pet:{a1:'',a2:'',nt:''},extraBuy:{},homebrews:[],txtOv:{},lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,roteiro:0,notas:''});
+ foto:'',fotoY:20,mentor:{t:'',a:''},pereneC:'',reacao:false,dupla:false,pet:{a1:'',a2:'',nt:''},extraBuy:{},homebrews:[],txtOv:{},lims:[],status:[],acoes:0,atkN:0,paxBase:null,paxLog:[],powers:[],tAdd:0,unicos:[],auto:{c:[],t:[]},conh:[],tracos:[],armas:[],armadura:'',material:[],apet:[],extras:[],limExtra:'',limTxt:'',cond:{c:false,f:false,k:false},det:null,efx:[],uso:{},log:[],roteiro:0,notas:''});
 let DB=(()=>{try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.list)return r}catch(e){}const f=blank();return{cur:f.id,list:{[f.id]:f}}})();
 Object.values(DB.list).forEach(f=>{const b0=blank();for(const k in b0)if(k!=='id'&&f[k]===undefined)f[k]=b0[k];f.attr=Object.assign({},b0.attr,f.attr);f.cond=Object.assign({},b0.cond,f.cond);f.tAdd=f.tAdd||0;(f.powers||[]).forEach(r=>{if(r.bl){r.pk=r.pk||[];if(!r.pk.includes('Blindagem Composta'))r.pk.push('Blindagem Composta');delete r.bl}});f.unicos=f.unicos||[];f.auto=f.auto||{c:[],t:[]};f.paxLog=f.paxLog||[];f.status=f.status||[];f.lims=f.lims||[];if(f.limExtra&&!f.lims.length)f.lims=[{n:f.limExtra,txt:f.limTxt||''}];f.acoes=f.acoes||0;f.atkN=f.atkN||0;if(f.paxBase===undefined)f.paxBase=null});
 let S=DB.list[DB.cur];
@@ -254,6 +264,7 @@ function mods(){const m={agi:0,pot:0,men:0,pre:0,res:0,esp:0,def:0,rd:0,ini:0,de
  S.tracos.forEach(x=>{if(TM[x.n])add(x.n,TM[x.n])});
  if(AM[S.armadura])add(S.armadura,AM[S.armadura]);
  S.homebrews.forEach(h=>{if(h.on===false)return;const mu=h.pg?Math.max(1,n(h.g)):1,o={};for(const k in (h.m||{})){const v=n(h.m[k])*mu;if(v)o[k]=v}add(h.n||'Homebrew',o)});
+ (S.efx||[]).forEach(x=>add(x.n+' (ativo)',x.m||{}));
  return{m,src,notes}}
 function calc(){const T=D.tiers[S.tier],hum=S.origem==='Humano',{m,src,notes}=mods(),A={};AT.forEach(([k])=>A[k]=S.attr[k]+m[k]);if(m.potMin>A.pot)A.pot=m.potMin;
  const a=Object.values(S.attr).reduce((x,v)=>x+attrCost(v,T),0);
@@ -288,13 +299,13 @@ const OPEN=new Set(),EDIT=new Set();
 const acc=(id,sum,body,cls)=>`<details class="acc ${cls||''}" data-oid="${E(id)}"${OPEN.has(id)?' open':''}><summary>${sum}</summary><div class="accb">${body}</div></details>`;
 const habGrau=(p,h)=>{for(let g=1;g<=5;g++){if(((p.hab||{})[g]||[]).includes(h)||((p.rit||{})[g]||[]).includes(h)||(((p.pick||{}).by||{})[g]||[]).includes(h))return g}return 0};
 const habRow=(p,h)=>{const ky=p.n+'|'+h,ov=(S.txtOv||{})[ky],bk=(D.txt[p.n]||{})[h]||'',t=ov!==undefined?ov:bk,inf=(INF[p.n]||{})[h]||'',id='h|'+ky,ed=EDIT.has(id),g=habGrau(p,h);
- return acc(id,`<span class="hn">${E(h)}</span>`,(inf?`<p class="hinf">${E(inf)}</p>`:'')+(ed?`<textarea data-a="hov" data-ky="${E(ky)}" aria-label="Texto da habilidade">${E(t)}</textarea>`:`<p class="htx">${t?E(t):'<span class="mut">Sem texto do livro cadastrado. Use a engrenagem para escrever o seu.</span>'}</p>`)
+ return acc(id,`<span class="hn">${E(h)}</span>${actBtn(ky,inf,t)}`,(inf?`<p class="hinf">${E(inf)}</p>`:'')+(ed?`<textarea data-a="hov" data-ky="${E(ky)}" aria-label="Texto da habilidade">${E(t)}</textarea>`:`<p class="htx">${t?E(t):'<span class="mut">Sem texto do livro cadastrado. Use a engrenagem para escrever o seu.</span>'}</p>`)
  +`<div class="hfoot"><span>Vindo de: ${bk?'Livro Básico, pág. '+p.pag:'Adicionado manualmente'} · ${E(p.n)}${g?' (Grau '+g+')':''}${ov!==undefined&&bk?' · texto editado':''}</span><span>${ov!==undefined&&bk?`<button class="sb" data-a="hrst" data-ky="${E(ky)}" title="Voltar ao texto do livro">↺</button> `:''}<button class="sb" data-a="hedit" data-ky="${E(id)}" title="Editar texto" aria-label="Editar texto">⚙</button></span></div>`,'hab')};
 const habAcc=(r,i,p,hab)=>{let nm=hab.slice();if(p.cat==='Treinamento Marcial')nm=(r.tech||[]).filter(x=>hab.includes(x));if(p.rit)nm=nm.concat((r.rit||[]).filter(x=>ritAll(p,r.g).includes(x)));if(p.pick)nm=nm.concat((r.pk||[]).filter(x=>pickAll(p,r.g).includes(x)));nm=nm.filter((x,k)=>nm.indexOf(x)===k);
  return nm.length?acc('p|'+i+'|'+p.n,`<b>${E(p.n)}</b><span class="cnt">${nm.length}</span>`,nm.map(h=>habRow(p,h)).join(''),'pwa'):''};
 const hbAcc=()=>{const L=S.homebrews.map((h,i)=>[h,i]);if(!L.length)return'';
- return acc('hb|all',`<b>Homebrews</b><span class="cnt">${L.length}</span>`,L.map(([h,i])=>{const id='hb|'+i,at=[h.ativ,h.cdet?'Custo: '+h.cdet+' de Determinação':''].filter(Boolean).join(' · ');
-  return acc(id,`<span class="hn">${E(h.n||'Sem nome')}</span><button type="button" class="hbsw" role="switch" aria-checked="${h.on!==false}" data-a="hbon" data-i="${i}" title="${h.on!==false?'Clique para desativar':'Clique para ativar'}" aria-label="${E(h.n||'Homebrew')}: ${h.on!==false?'ativo, clique para desativar':'inativo, clique para ativar'}">${h.on!==false?'Ativo':'Inativo'}</button>`,(at?`<p class="hinf">${E(at)}</p>`:'')+`<p class="htx">${h.desc?E(h.desc):'<span class="mut">Sem descrição.</span>'}</p>`
+ return acc('hb|all',`<b>Homebrews</b><span class="cnt">${L.length}</span>`,L.map(([h,i])=>{const id='hb|'+i,ah=h.ativ?h.ativ+(h.cdet?' · Custo: '+h.cdet+' de Determinação':''):(h.cdet?'Livre · Custo: '+h.cdet+' de Determinação':''),ubh=ah?actBtn('hb|'+i,ah,h.desc||'',' data-hb="'+i+'"'):'',at=[h.ativ,h.cdet?'Custo: '+h.cdet+' de Determinação':''].filter(Boolean).join(' · ');
+  return acc(id,`<span class="hn">${E(h.n||'Sem nome')}</span>${ubh}<button type="button" class="hbsw" role="switch" aria-checked="${h.on!==false}" data-a="hbon" data-i="${i}" title="${h.on!==false?'Clique para desativar':'Clique para ativar'}" aria-label="${E(h.n||'Homebrew')}: ${h.on!==false?'ativo, clique para desativar':'inativo, clique para ativar'}">${h.on!==false?'Ativo':'Inativo'}</button>`,(at?`<p class="hinf">${E(at)}</p>`:'')+`<p class="htx">${h.desc?E(h.desc):'<span class="mut">Sem descrição.</span>'}</p>`
   +`<div class="hfoot"><span>Homebrew · ${E(h.tipo||'Poder')}${n(h.g)?' (Grau '+n(h.g)+')':''} · ${n(h.custo)*Math.max(1,n(h.g))} PAX${h.perm?' · permanente':''}</span><button class="sb" data-a="hbedit" data-i="${i}" title="Editar homebrew" aria-label="Editar ${E(h.n||'homebrew')}">✎</button></div>`,'hab hbi'+(h.on===false?' hboff':''))}).join(''),'pwa')};
 const ritBox=(r,i,p)=>{const all=ritAll(p,r.g),ch=(r.rit||[]).filter(x=>all.includes(x)),al=r.g*2;return`<p class="mut" style="margin:6px 0 2px">Rituais aprendidos: <b class="${ch.length>al?'bad':''}">${ch.length}/${al}</b> (2 por Grau, de Grau igual ou inferior)</p>${S.conh.includes('Ocultismo')?'':'<p class="bad" style="margin:2px 0">Artes Ocultas exige o Conhecimento Ocultismo.</p>'}<div class="chk">${all.map(h=>`<label title="${E((INF[p.n]||{})[h]||'')}"><input type="checkbox" data-a="rit" data-i="${i}" data-v="${E(h)}"${ch.includes(h)?' checked':''}>${E(h)}</label>`).join('')}</div>`};
 const techBox=(r,i,hab)=>{const ch=(r.tech||[]).filter(x=>hab.includes(x)),al=r.g+1;return`<p class="mut" style="margin:6px 0 2px">Técnicas escolhidas: <b class="${ch.length>al?'bad':''}">${ch.length}/${al}</b> (2 no Grau 1, +1 por Grau)</p><div class="chk">${hab.map(h=>`<label><input type="checkbox" data-a="tech" data-i="${i}" data-v="${E(h)}"${ch.includes(h)?' checked':''}>${E(h)}</label>`).join('')}</div>`};
@@ -304,6 +315,60 @@ function detCard(c){const cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det),c.dm
  <div style="height:10px;background:var(--line);border-radius:5px;margin:6px 0;overflow:hidden"><div style="height:100%;width:${pc}%;background:var(--t)"></div></div>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${[-5,-3,-2,-1,1,2,3,5].map(d=>`<button class="btn" data-a="dsp" data-d="${d}" aria-label="${d>0?'Recuperar':'Gastar'} ${Math.abs(d)} de Determinação">${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}<button class="btn pri" data-a="dfull">Restaurar</button>
  <label style="margin:0 0 0 auto;display:flex;gap:6px;align-items:center;font-weight:400">Ajuste do máximo <input type="number" data-a="detb" value="${n(S.detB)}" style="width:70px"></label></div></div>`}
+
+/* ===== Ativação de habilidades ===== */
+const ACT_EFX={
+ 'Criocinese|Armadura Glacial':{m:()=>({rd:3,def:2}),d:'turno'},
+ 'Elasticidade|Gigante Elástico':{m:()=>({pot:6,res:6,atk:6,def:6}),d:'cena'},
+ 'Forma Gigante|Gigantificação':{m:g=>({pot:2*g,res:2*g,rd:g}),d:'cena'}
+};
+const ACT_TXT=(p,h)=>{const o=(S.txtOv||{})[p+'|'+h];return o!==undefined?o:((D.txt||{})[p]||{})[h]||''};
+function actParse(inf,tx){
+ if(!inf)return null;
+ let s0=String(inf).replace(/^\s*Ritual de Grau \d\s*·\s*/,'').replace(/^\s*Efeito Instantâneo\s*·\s*/,'');
+ if(/^Passiva/i.test(s0)||/^Componentes:/i.test(s0))return null;
+ const mA=s0.match(/(\d+)\s+(?:Ação|Ações)(?![a-zà-ú])/i),dt=s0.match(/(\d+)\s+de Determinação/),mv=/Ação de Movimento/i.test(s0);
+ const reac=/^\s*Reação\b/i.test(s0)||/convertidas em uma única Reação/i.test(s0),alt=/\(ou Reação\)/i.test(s0);
+ const livre=/^\s*(Ação\s+)?Livre\b/i.test(s0)||/^\s*Ação Livre/i.test(s0);
+ if(!mA&&!mv&&!reac&&!livre&&!dt)return null;
+ const o={acao:reac?0:(mA?+mA[1]:(mv?1:0)),reacao:reac,alt:alt,det:dt?+dt[1]:0,man:[],lim:'',dur:''};
+ if(/\bCarga\b/.test(s0))o.man.push('Carga');
+ if(/Custo:\s*Especial/i.test(s0))o.man.push('Custo especial');
+ if(/Custo:\s*1 Condição/i.test(s0))o.man.push('1 Condição');
+ if(/por alvo/i.test(s0))o.man.push('+1 de Determinação por alvo adicional');
+ if(/por adaptação/i.test(s0))o.man.push('1 de Determinação por adaptação');
+ let m=(s0+' '+(tx||'')).match(/1×\/(Cena|Edição)|uma vez por (Edição|Cena)/i);if(m)o.lim=((m[1]||m[2])+'').toLowerCase().replace('ç','c').replace('ã','a');
+ if(/dura a Cena|até o (final|fim) da Cena|1 Cena\b/i.test(s0+' '+(tx||'').slice(0,400)))o.dur='cena';
+ else if(/até o início do seu próximo Turno/i.test(tx||''))o.dur='turno';
+ return o}
+function actLab(pa){const a=[];if(pa.reacao)a.push('Reação');else if(pa.acao)a.push(pa.acao+' Aç.');else a.push('Livre');if(pa.det)a.push(pa.det+' Det.');return a.join(' · ')}
+function toast(t,bad){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.className=bad?'bad':'';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},4200)}
+function runAct(o,force){
+ const pa=actParse(o.inf,o.tx);if(!pa){toast('Esta habilidade não tem custo de ativação.',1);return}
+ const c=calc(),dm=c.dm,cur=S.det==null?dm:n(S.det),tmp=n(S.detTemp);S.uso=S.uso||{};S.log=S.log||[];S.efx=S.efx||[];
+ let ac=pa.acao,rc=pa.reacao;
+ if(!force){
+  if(pa.lim&&S.uso[o.key])return toast(o.nome+': já usada ('+(pa.lim==='cena'?'1×/Cena':'1×/Edição')+'). Use Nova Cena/Nova Edição ou Shift+clique para ignorar.',1);
+  if(pa.alt&&S.acoes+ac>3&&!S.reacao){ac=0;rc=true}
+  if(ac&&S.acoes+ac>3)return toast('Ações insuficientes: precisa de '+ac+', restam '+(3-S.acoes)+'.',1);
+  if(rc){if(S.reacao)return toast('Sua Reação desta Rodada já foi usada.',1);if(S.acoes>=3)return toast('A Reação exige ao menos 1 Ação restante.',1)}
+  if(pa.det>cur+tmp)return toast('Determinação insuficiente: custa '+pa.det+', você tem '+(cur+tmp)+'.',1)}
+ S.acoes=Math.min(3,S.acoes+ac);if(rc)S.reacao=true;
+ if(pa.det){let d=pa.det;const u=Math.min(tmp,d);S.detTemp=tmp-u;d-=u;S.det=Math.max(0,cur-d)}
+ if(pa.lim)S.uso[o.key]=pa.lim;
+ const ef=ACT_EFX[o.key];let eft='';
+ if(o.hb!=null){const hb=S.homebrews[o.hb];if(hb){hb.on=true;eft='Homebrew ativado (bônus aplicados).'}}
+ else if(ef){const mm=ef.m(o.g||1);S.efx=S.efx.filter(x=>x.key!==o.key);S.efx.push({id:uid(),key:o.key,n:o.nome,m:mm,d:ef.d});eft='Bônus aplicados: '+Object.keys(mm).map(k=>(NM[k]||k)+' '+sg(mm[k])).join(', ')+(ef.d==='cena'?' (até o fim da Cena)':' (até o próximo Turno)')+'.'}
+ else if(pa.dur){S.efx=S.efx.filter(x=>x.key!==o.key);S.efx.push({id:uid(),key:o.key,n:o.nome,m:{},d:pa.dur});eft='Efeito ativo até o fim da '+(pa.dur==='cena'?'Cena':'Turno')+'.'}
+ const tx=(o.tx||'').trim();
+ S.log.unshift({t:Date.now(),n:o.nome,c:(force?'(sem custo) ':'')+actLab(pa),e:eft,x:tx.length>260?tx.slice(0,260)+'…':tx,man:pa.man.join(', ')});S.log=S.log.slice(0,40);
+ toast(o.nome+' ativada: '+actLab(pa)+(eft?' · '+eft:'')+(pa.man.length?' · Atenção, controle manualmente: '+pa.man.join(', ')+'.':'')+(tx&&!eft?' · Os efeitos estão no registro de combate.':''))}
+function newTurn(){S.acoes=0;S.atkN=0;S.reacao=false;S.efx=(S.efx||[]).filter(x=>x.d!=='turno')}
+function newScene(){newTurn();S.efx=[];const u=S.uso||{};for(const k in u)if(u[k]==='cena')delete u[k]}
+function actBtn(key,inf,tx,extra){const pa=actParse(inf,tx);if(!pa)return'';const used=pa.lim&&(S.uso||{})[key];
+ return`<button type="button" class="actb${used?' used':''}" data-a="usar" data-k="${E(key)}"${extra||''} title="${E('Ativar: gasta '+actLab(pa)+(pa.lim?' · limite 1×/'+(pa.lim==='cena'?'Cena':'Edição'):'')+'. Shift+clique ignora custos e limites.')}" aria-label="Ativar ${E(key.split('|')[1]||key)}">${used?'Usada':'Ativar'} <small>${E(actLab(pa))}</small></button>`}
+function tbar(){const L=S.efx||[];if(!L.length)return'';return`<div class="efbar" aria-label="Efeitos ativos"><b>Ativos:</b> ${L.map(x=>`<span class="efc" title="${E(Object.keys(x.m||{}).map(k=>(NM[k]||k)+' '+sg(x.m[k])).join(', ')||'Sem bônus numérico')}">${E(x.n)} <i>${x.d==='cena'?'Cena':'Turno'}</i><button type="button" class="efx" data-a="efdel" data-id="${E(x.id)}" aria-label="Encerrar ${E(x.n)}">×</button></span>`).join('')}</div>`}
+function logPanel(){const L=S.log||[];return`<section class="panel"><h2>Registro de habilidades</h2>${L.length?`<ul class="alog">${L.map(l=>`<li><b>${E(l.n)}</b> <span class="mut">${E(l.c)}${l.e?' · '+E(l.e):''}${l.man?' · controle manual: '+E(l.man):''}</span>${l.x?`<br><span class="lx">${E(l.x)}</span>`:''}</li>`).join('')}</ul><button class="btn" data-a="loglimpar">Limpar registro</button>`:'<p class="mut">Nada ativado ainda. Use o botão Ativar nas habilidades.</p>'}</section>`}
 function turnoPanel(c){const pen=S.atkN>0?-5*S.atkN:0;
  return`<section class="panel"><h2>Turno e Status</h2>
  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end">
@@ -311,7 +376,7 @@ function turnoPanel(c){const pen=S.atkN>0?-5*S.atkN:0;
  <div title="${E('Você tem 1 Reação por Rodada e precisa de ao menos 1 Ação restante.')}"><label>Reação (1 por Rodada)</label><button class="sb" style="${S.reacao?'background:var(--t);color:#fff':''}" data-a="reacao" aria-label="Reação usada">${S.reacao?'●':'○'}</button></div>
  <div title="${E('Cada ataque além do primeiro: −5 acumulativo até o próximo Turno.')}"><label>Ataques neste Turno</label><div class="step"><button class="sb" data-a="atkn" data-d="-1" aria-label="Menos um ataque">−</button><b>${S.atkN}</b><button class="sb" data-a="atkn" data-d="1" aria-label="Mais um ataque">+</button></div></div>
  <div><label>Penalidade no próximo ataque</label><b style="font:400 1.5rem Anton,Impact,sans-serif">${pen}</b></div>
- <button class="btn pri" data-a="novoturno">Novo Turno</button></div>
+ <button class="btn pri" data-a="novoturno">Novo Turno</button><button class="btn" data-a="novacena">Nova Cena</button></div>
  <h3>Status ativos</h3><div class="chk">${D.regras.status.map(([nm,tx])=>`<label title="${E(tx)}"><input type="checkbox" data-a="stat" data-v="${E(nm)}"${S.status.includes(nm)?' checked':''}>${nm}</label>`).join('')}</div>
  ${S.status.length?`<ul style="margin:8px 0 0;padding-left:18px">${S.status.map(nm=>`<li><b>${E(nm)}</b>: ${E((D.regras.status.find(x=>x[0]===nm)||[])[1]||'')}</li>`).join('')}</ul>`:'<p class="mut">Nenhum Status ativo.</p>'}</section>`}
 function regrasPanel(){const R=D.regras,tb=R.tensao,li=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`,dt=(h,b)=>`<details class="panel"><summary>${h}</summary>${b}</details>`,tbl=(h,rows)=>`<div style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,k)=>`<td>${k===0?'<b>'+E(x)+'</b>':E(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -341,7 +406,7 @@ function topbar(c){const T=c.T,cur=Math.max(0,Math.min(S.det==null?c.dm:n(S.det)
  <div class="stats" style="margin-top:10px">${st('PAX gastos',`<span id="paxv" class="${c.left<0?'bad':''}" style="display:inline;font:inherit;color:inherit">${c.tot} / ${c.pool}</span>`)}
  <div class="st" title="${E(TIP['Determinação'])}"><span>Determinação</span><b>${cur} / ${c.dm}${n(S.detTemp)?` <small style="font-size:.9rem">+${n(S.detTemp)} temp.</small>`:''}</b><div style="display:flex;gap:4px;margin-top:4px"><button class="btn" data-a="dsp" data-d="-1" aria-label="Gastar 1">−1</button><button class="btn" data-a="dsp" data-d="1" aria-label="Recuperar 1">+1</button></div></div>
  ${st('Defesa',c.def)}${st('Iniciativa',sg(c.ini))}${st('Ataque',sg(c.atk))}</div>
- <ul class="alerts bad" id="alerts">${alerts(c).map(a=>`<li>${E(a)}</li>`).join('')}</ul></header>
+ ${tbar()}<ul class="alerts bad" id="alerts">${alerts(c).map(a=>`<li>${E(a)}</li>`).join('')}</ul></header>
  <nav class="tabs" role="tablist">${TABS.map(([k,l])=>`<button class="tab${k===TAB?' on':''}" role="tab" aria-selected="${k===TAB}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>`}
 function tabPers(c){const o=OR(),ar=D.arq[S.arq];
  const kitTxt=o?(o.kit.length?o.kit.map(k=>`<span class="pill" title="${E(D.desc.poderes[k.replace(/^@/,'').split('!')[0]]||'')}">${E(k.replace(/^@/,'').replace('!',' (exceto ')+(k.includes('!')?')':''))}</span>`).join(''):'<span class="mut">Kit definido pelo Herói original.</span>'):'';
@@ -373,7 +438,7 @@ function tabCmb(c){const dd=c.T.dado,pa=(c.A[S.danoAt]||0)+c.m.dano;
  <p class="mut">Dano Letal dobra os dados. Página Dupla (20 natural ou +10 sobre a Defesa) também dobra os dados de Dano.${S.arq==='O Gênio'?'<br>Entrando em Parafuso: Iniciativa = 10 + Agilidade − Mente (já aplicado).':''}</p>`)
  +sec('Armas',`${S.armas.map((a,i)=>`<div class="li"><div class="r"><input data-a="armanome" data-i="${i}" value="${E(a.n)}" placeholder="Nome da arma" style="flex:1;min-width:140px"><span class="mut">${a.t==='m'?'Marcial (+1 Dano)':'À Distância (+1 Ataque)'}</span>${a.t==='m'?`<select data-a="armtp" data-i="${i}" style="width:auto">${opt(['Cortante','Contundente','Perfurante'],a.tp||'Cortante')}</select>`:`<label style="margin:0;display:flex;gap:4px;font-weight:400"><input type="checkbox" data-a="armaf" data-i="${i}"${a.af?' checked':''}> Alcance Afastado (+5 PAX)</label>`}${S.tracos.some(x=>x.n==='Arma Icônica')?`<label style="margin:0;display:flex;gap:4px;font-weight:400"><input type="checkbox" data-a="armic" data-i="${i}"${a.ic?' checked':''}> Icônica (+2 Ataque e Dano)</label>`:''}<button class="sb" data-a="armadel" data-i="${i}" aria-label="Remover">×</button></div></div>`).join('')||'<p class="mut">Nenhuma arma.</p>'}
  <button class="btn" data-a="armaadd" data-t="m">+ Marcial (1 PAX)</button> <button class="btn" data-a="armaadd" data-t="d">+ À Distância (1 PAX)</button>`)
- +turnoPanel(c)
+ +turnoPanel(c)+logPanel()
  +sec('Bônus automáticos',`<div>${c.src.map(s=>`<span class="pill">${NM[s[0]]} ${sg(s[1])} · ${E(s[2])}</span>`).join('')}${c.notes.map(x=>`<span class="pill">${E(x)}</span>`).join('')||''}${c.src.length||c.notes.length?'':'<span class="mut">Nenhum bônus automático.</span>'}</div>`)}
 function tabDef(c){const ar=D.equip.armadura.find(a=>a[0]===S.armadura);
  return detCard(c).replace('<div class="st" style="grid-column:1/-1"','<div class="st panel" style="margin-bottom:14px"')
@@ -582,7 +647,13 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
  else if(a==='dfull'){S.det=null}
  else if(a==='acao'){S.acoes=i<S.acoes?i:i+1}
  else if(a==='atkn'){S.atkN=Math.max(0,S.atkN+n(b.dataset.d))}
- else if(a==='novoturno'){S.acoes=0;S.atkN=0;S.reacao=false}
+ else if(a==='novoturno')newTurn();
+ else if(a==='novacena')newScene();
+ else if(a==='efdel'){S.efx=(S.efx||[]).filter(x=>x.id!==b.dataset.id)}
+ else if(a==='loglimpar')S.log=[];
+ else if(a==='usar'){const k=b.dataset.k,j=k.indexOf('|'),p=k.slice(0,j),h=k.slice(j+1),r=S.powers.find(x=>x.n===p);
+  if(b.dataset.hb!==undefined){const hb=S.homebrews[+b.dataset.hb];if(hb)runAct({key:'hb|'+b.dataset.hb,nome:hb.n||'Homebrew',inf:hb.ativ?hb.ativ+(hb.cdet?' · Custo: '+hb.cdet+' de Determinação':''):(hb.cdet?'Livre · Custo: '+hb.cdet+' de Determinação':''),tx:hb.desc||'',hb:+b.dataset.hb},e.shiftKey)}
+  else runAct({key:k,nome:h,inf:(INF[p]||{})[h]||'',tx:ACT_TXT(p,h),g:r?r.g:1},e.shiftKey)}
  else if(a==='reacao'){S.reacao=!S.reacao}
  else if(a==='pickn'){const r=S.powers[i];r.pm=r.pm||{};r.pm[b.dataset.v]=Math.max(0,n(r.pm[b.dataset.v])+n(b.dataset.d))}
  else if(a==='xbuy'){S.extraBuy=S.extraBuy||{};S.extraBuy[b.dataset.v]=Math.max(0,n(S.extraBuy[b.dataset.v])+n(b.dataset.d))}
@@ -602,7 +673,7 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
  else if(a==='pdfprint'){try{window.print()}catch(x){}return}
  else if(a==='theme'){const nv=effDark()?'light':'dark';document.documentElement.setAttribute('data-theme',nv);try{localStorage.setItem(THEME_KEY,nv)}catch(x){}}
  else if(a==='prusd')S.prUsed=Math.max(0,n(S.prUsed)+n(b.dataset.d));
- else if(a==='novaedicao'){S.apetUso={};S.prUsed=0;S.acoes=0;S.atkN=0;S.detTemp=0;S.reacao=false;if(S.tracos.some(x=>x.n==='Destino Profetizado'))S.roteiro=n(S.roteiro)+1}
+ else if(a==='novaedicao'){S.efx=[];S.uso={};S.apetUso={};S.prUsed=0;S.acoes=0;S.atkN=0;S.detTemp=0;S.reacao=false;if(S.tracos.some(x=>x.n==='Destino Profetizado'))S.roteiro=n(S.roteiro)+1}
  else if(a==='apuso'){S.apetUso=S.apetUso||{};const u=n(S.apetUso[b.dataset.v]);S.apetUso[b.dataset.v]=i<u?i:i+1}
  else if(a==='tratar'){S.cond={c:false,f:false,k:false}}
  else if(a==='tab'){TAB=b.dataset.v;try{localStorage.setItem('jlurpg-tab',TAB)}catch(x){}}
